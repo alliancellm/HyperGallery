@@ -8,8 +8,8 @@
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
         <option name="modules">
           <set>
-            <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/app" />
+            <option value="/mnt/ssd/projects/hypergallery/HyperGallery" />
+            <option value="/mnt/ssd/projects/hypergallery/HyperGallery/app" />
           </set>
         </option>
       </GradleProjectSettings>

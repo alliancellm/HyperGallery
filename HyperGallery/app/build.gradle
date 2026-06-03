@@ -4,11 +4,7 @@ plugins {
 
 android {
     namespace 'com.nicemensclub.hypergallery'
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk 36 // Doğru yazım budur
 
     defaultConfig {
         applicationId "com.nicemensclub.hypergallery"
@@ -22,10 +18,13 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            // Boyutu küçültmek için burayı true yapmalısın!
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11

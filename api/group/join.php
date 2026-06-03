@@ -32,7 +32,11 @@ try {
     echo json_encode(["status" => true, "message" => "Gruba başarıyla katıldınız.", "group_id" => $group['id']]);
 
 } catch (PDOException $e) {
-    // Eğer zaten üyeyse UNIQUE constraint hata yakalar
-    echo json_encode(["status" => false, "message" => "Zaten bu grubun üyesisiniz."]);
+    if ($e->getCode() == 23000) {
+        echo json_encode(["status" => false, "message" => "Zaten bu grubun üyesisiniz."]);
+    } else {
+        http_response_code(500);
+        echo json_encode(["status" => false, "message" => "Sistem hatası: " . $e->getMessage()]);
+    }
 }
 ?>

@@ -18,7 +18,7 @@ def bundle_project(output_file="project_context.txt"):
             
             sub_indent = " " * 4 * (level + 1)
             for f in files:
-                if f != "project_context.txt":
+                if f.endswith(('.php', '.sql')) and f != "project_context.txt":
                     master.write(f"{sub_indent}[FILE] {f}\n")
                     
                     # Dosya içeriğini oku ve ekle
