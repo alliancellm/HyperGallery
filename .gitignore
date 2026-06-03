@@ -1,0 +1,41 @@
+# ====================================================================
+# HyperGallery - Proje Git İhmal Listesi
+# ====================================================================
+
+# --- 1. Backend & Güvenlik ---
+# Hassas veritabanı şifrelerini içeren yerel konfigürasyon
+api/config/config.local.php
+
+# Kullanıcıların yüklediği fotoğrafları Git'e yedekleme (Hafızayı şişirmesin)
+api/uploads/*
+# Klasör yapısının Git'te kalması için .gitkeep dosyasını hariç tutuyoruz
+!api/uploads/.gitkeep
+
+
+# --- 2. Python (Bundler scripti için) ---
+__pycache__/
+*.py[cod]
+*$py.class
+# Modellerle paylaşmak için ürettiğin birleşik text dosyası
+project_context.txt
+
+
+# --- 3. Android Studio & Gradle (Gelecek Android Projesi İçin) ---
+.gradle/
+/local.properties
+/.idea/workspace.xml
+/.idea/caches/
+/.idea/libraries/
+/.idea/modules.xml
+/build/
+app/build/
+*.apk
+*.bundle
+captures/
+.externalNativeBuild/
+.cxx/
+
+
+# --- 4. İşletim Sistemi Kalıntıları ---
+.DS_Store
+Thumbs.db
