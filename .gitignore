@@ -39,3 +39,8 @@ captures/
 # --- 4. İşletim Sistemi Kalıntıları ---
 .DS_Store
 Thumbs.db
+
+
+bundler.py
+
+.gitignore
