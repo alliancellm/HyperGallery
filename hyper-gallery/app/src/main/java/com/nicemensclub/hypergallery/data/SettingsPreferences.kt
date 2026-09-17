@@ -47,6 +47,8 @@ data class AppLanguage(
 val SUPPORTED_LANGUAGES = listOf(
     AppLanguage("", "System Default", "System Default", "🌐"),
     AppLanguage("en", "English", "English", "🇺🇸"),
+    AppLanguage("tr", "Turkish", "Türkçe", "🇹🇷"),
+/*
     AppLanguage("ar", "Arabic", "العربية", "🇮🇶"),
     AppLanguage("es", "Spanish", "Español", "🇪🇸"),
     AppLanguage("fr", "French", "Français", "🇫🇷"),
@@ -57,7 +59,8 @@ val SUPPORTED_LANGUAGES = listOf(
     AppLanguage("ja", "Japanese", "日本語", "🇯🇵"),
     AppLanguage("pl", "Polish", "Polski", "🇵🇱"),
     AppLanguage("ru", "Russian", "Русский", "🇷🇺"),
-    AppLanguage("tr", "Turkish", "Türkçe", "🇹🇷"),
+
+ */
 )
 
 fun getSystemDefaultLocale(): java.util.Locale {

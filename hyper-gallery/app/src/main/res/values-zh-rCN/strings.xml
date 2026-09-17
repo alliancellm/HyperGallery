@@ -2,7 +2,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Hyper Gallery</string>
-    <string name="app_description">纯离线、植物灵感设计的 Android 媒体相册</string>
+    <string name="app_description">A smart gallery platform that lets you manage your personal media and automatically syncs with groups.</string>
     <string name="version_format">版本 %1$s (构建号 %2$d)</string>
 
     <!-- Navigation Tabs -->
@@ -419,12 +419,12 @@
     <string name="about_title">关于 Hyper</string>
     <string name="about_developer_project">开发者与项目</string>
     <string name="about_developer_label">开发者</string>
-    <string name="about_developer_name">Mohamad Oday (@MohamadOday)</string>
+    <string name="about_developer_name">Yusuf (@alliancellm)</string>
     <string name="about_website_label">个人网站与作品集</string>
     <string name="about_source_label">源代码与仓库</string>
-    <string name="about_source_url">github.com/MohamadOday/hyper-gallery</string>
+    <string name="about_source_url">github.com/alliancellm/HyperGallery</string>
     <string name="about_license_label">开源许可协议</string>
-    <string name="about_license_name">Apache License 2.0 (开源)</string>
+    <string name="about_license_name">GPL-3.0 License (Open Source)</string>
     <string name="about_general_info">通用信息</string>
     <string name="about_arch_title">架构设计</string>
     <string name="about_arch_desc">100% 离线优先的本地相册，零网络权限</string>

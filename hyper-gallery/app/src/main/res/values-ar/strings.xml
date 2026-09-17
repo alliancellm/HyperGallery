@@ -2,7 +2,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">معرض Hyper</string>
-    <string name="app_description">معرض وسائط أندرويد دون إنترنت، مستوحى من زهرة السوسن</string>
+    <string name="app_description">A smart gallery platform that lets you manage your personal media and automatically syncs with groups.</string>
     <string name="version_format">الإصدار %1$s (البناء %2$d)</string>
 
     <!-- Navigation Tabs -->
@@ -441,12 +441,12 @@
     <string name="about_title">حول Hyper</string>
     <string name="about_developer_project">المطور والمشروع</string>
     <string name="about_developer_label">المطور</string>
-    <string name="about_developer_name">Mohamad Oday (@MohamadOday)</string>
+    <string name="about_developer_name">Yusuf (@alliancellm)</string>
     <string name="about_website_label">الموقع الإلكتروني ومعرض الأعمال</string>
     <string name="about_source_label">المصدر والمستودع البرمجي</string>
-    <string name="about_source_url">github.com/MohamadOday/hyper-gallery</string>
+    <string name="about_source_url">github.com/alliancellm/HyperGallery</string>
     <string name="about_license_label">الترخيص</string>
-    <string name="about_license_name">رخصة أباتشي 2.0 (مفتوح المصدر)</string>
+    <string name="about_license_name">GPL-3.0 License (Open Source)</string>
     <string name="about_general_info">معلومات عامة</string>
     <string name="about_arch_title">الهيكلية البرمجية</string>
     <string name="about_arch_desc">معرض محلي يعمل دون إنترنت بنسبة 100% وبدون أي أذونات شبكة إطلاقاً</string>

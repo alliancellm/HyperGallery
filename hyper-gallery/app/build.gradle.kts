@@ -11,8 +11,8 @@ android {
         applicationId = "com.nicemensclub.hypergallery"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "0.6.0"
+        versionCode = 42
+        versionName = "1.3.1"
     }
 
     buildFeatures {

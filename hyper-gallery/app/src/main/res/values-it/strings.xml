@@ -2,7 +2,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Hyper Gallery</string>
-    <string name="app_description">Galleria multimediale per Android 100% offline, di ispirazione botanica</string>
+    <string name="app_description">A smart gallery platform that lets you manage your personal media and automatically syncs with groups.</string>
     <string name="version_format">Versione %1$s (Build %2$d)</string>
 
     <!-- Navigation Tabs -->
@@ -419,12 +419,12 @@
     <string name="about_title">Informazioni su Hyper</string>
     <string name="about_developer_project">Sviluppatore e progetto</string>
     <string name="about_developer_label">Sviluppatore</string>
-    <string name="about_developer_name">Mohamad Oday (@MohamadOday)</string>
+    <string name="about_developer_name">Yusuf (@alliancellm)</string>
     <string name="about_website_label">Sito web e portfolio</string>
     <string name="about_source_label">Codice sorgente e repository</string>
-    <string name="about_source_url">github.com/MohamadOday/hyper-gallery</string>
+    <string name="about_source_url">github.com/alliancellm/HyperGallery</string>
     <string name="about_license_label">Licenza</string>
-    <string name="about_license_name">Apache License 2.0 (Open Source)</string>
+    <string name="about_license_name">GPL-3.0 License (Open Source)</string>
     <string name="about_general_info">Informazioni generali</string>
     <string name="about_arch_title">Architettura</string>
     <string name="about_arch_desc">Galleria locale 100% offline con zero autorizzazioni di rete</string>

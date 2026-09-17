@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App & General -->
-    <string name="app_name">Hyper Gallery</string>
-    <string name="app_description">Tamamen çevrimdışı, botanikten ilham alan Android medya galerisi</string>
+    <string name="app_name">Hiper Galeri</string>
+    <string name="app_description">Kişisel medya dosyalarınızı yönetmenize olanak tanıyan ve gruplarla otomatik olarak senkronize olan akıllı bir galeri platformu.</string>
     <string name="version_format">Sürüm %1$s (Yapı %2$d)</string>
 
     <!-- Navigation Tabs -->
@@ -417,26 +417,14 @@
 
     <!-- About Screen -->
     <string name="about_title">Hyper Hakkında</string>
-    <string name="about_developer_project">Geliştirici &amp; Proje</string>
+    <string name="about_developer_project">Geliştirici ve Proje</string>
     <string name="about_developer_label">Geliştirici</string>
-    <string name="about_developer_name">Mohamad Oday (@MohamadOday)</string>
-    <string name="about_website_label">Web Sitesi &amp; Portföy</string>
-    <string name="about_source_label">Kaynak Kodu &amp; Depo</string>
-    <string name="about_source_url">github.com/MohamadOday/hyper-gallery</string>
+    <string name="about_developer_name">Yusuf (@alliancellm)</string>
+    <string name="about_website_label">Web Sitesi</string>
+    <string name="about_source_label">Kaynak Kodu</string>
+    <string name="about_source_url">github.com/alliancellm/HyperGallery</string>
     <string name="about_license_label">Lisans</string>
-    <string name="about_license_name">Apache Lisansı 2.0 (Açık Kaynak)</string>
-    <string name="about_general_info">Genel Bilgiler</string>
-    <string name="about_arch_title">Mimari</string>
-    <string name="about_arch_desc">Sıfır ağ iznine sahip, %100 çevrimdışı öncelikli yerel galeri</string>
-    <string name="about_ui_title">Arayüz &amp; Temalandırma</string>
-    <string name="about_ui_desc">Jetpack Compose, Material 3, dinamik Material You &amp; AMOLED saf siyah</string>
-    <string name="about_img_engine_title">Görsel Motoru</string>
-    <string name="about_img_engine_desc">Alt örnekleme ve bit eşlem önbelleğe alma özellikli Coil 3 donanım hızlandırmalı işlem hattı</string>
-    <string name="about_vid_engine_title">Video Motoru</string>
-    <string name="about_vid_engine_desc">Hareketle arama, otomatik oynatma ve sensörle döndürme özellikli Media3 ExoPlayer</string>
-    <string name="about_features_title">Özellikler</string>
-    <string name="about_features_desc">Çimdikleyerek yakınlaştırma ızgarası, Exif düzenleyici, çöp kutusu, kilitli kasa, yinelenen tarayıcı</string>
-
+    <string name="about_license_name">GPL-3.0 Lisans (Açık Kaynak)</string>
     <!-- Notifications & Widgets -->
     <string name="notification_channel_memories">Günlük anılar</string>
     <string name="notification_channel_desc">Geçmiş yıllarda bugün çekilen fotoğraf ve videolar</string>
