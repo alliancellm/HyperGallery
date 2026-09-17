@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <group android:scaleX="0.65"
+      android:scaleY="0.65"
+      android:translateX="18.9"
+      android:translateY="18.9">
+
+      <!-- Sol Katman (Yeşil) -->
+      <group
+          android:pivotX="38"
+          android:pivotY="52"
+          android:rotation="-18">
+          <path
+              android:fillColor="#A9DB9E"
+              android:fillAlpha="0.75"
+              android:pathData="M23,37h30c4.42,0 8,3.58 8,8v30c0,4.42 -3.58,8 -8,8H23c-4.42,0 -8,-3.58 -8,-8V45c0,-4.42 3.58,-8 8,-8z" />
+      </group>
+
+      <!-- Sağ Katman (Koyu Teal) -->
+      <group
+          android:pivotX="68"
+          android:pivotY="60"
+          android:rotation="22">
+          <path
+              android:fillColor="#0A6866"
+              android:fillAlpha="0.95"
+              android:pathData="M53,45h30c4.42,0 8,3.58 8,8v30c0,4.42 -3.58,8 -8,8H53c-4.42,0 -8,-3.58 -8,-8V53c0,-4.42 3.58,-8 8,-8z" />
+      </group>
+
+      <!-- Orta Katman (Açık Turkuaz) -->
+      <group
+          android:pivotX="52"
+          android:pivotY="38"
+          android:rotation="-8">
+          <path
+              android:fillColor="#9AF2E8"
+              android:fillAlpha="0.90"
+              android:pathData="M37,23h30c4.42,0 8,3.58 8,8v30c0,4.42 -3.58,8 -8,8H37c-4.42,0 -8,-3.58 -8,-8V31c0,-4.42 3.58,-8 8,-8z" />
+      </group>
+  </group>
+</vector>
