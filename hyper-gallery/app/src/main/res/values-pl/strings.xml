@@ -476,7 +476,7 @@
     <string name="exif_artist_label">Autor / Fotograf</string>
     <string name="exif_artist_hint">np. Jan Kowalski</string>
     <string name="exif_copyright_label">Informacja o prawach autorskich</string>
-    <string name="exif_copyright_hint">np. © 2026 Mohamad Oday</string>
+    <string name="exif_copyright_hint">np. © 2026 Twoje Imię</string>
     <string name="exif_software_label">Oprogramowanie / Narzędzie</string>
     <string name="exif_camera_make_label">Producent aparatu</string>
     <string name="exif_camera_make_hint">np. Sony, Canon, Google, Nikon</string>

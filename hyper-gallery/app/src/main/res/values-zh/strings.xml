@@ -541,7 +541,7 @@
     <string name="exif_artist_label">作者 / 摄影师</string>
     <string name="exif_artist_hint">例如：张三</string>
     <string name="exif_copyright_label">版权声明</string>
-    <string name="exif_copyright_hint">例如：© 2026 Mohamad Oday</string>
+    <string name="exif_copyright_hint">例如：© 2026 你的名字</string>
     <string name="exif_software_label">软件 / 工具</string>
     <string name="exif_camera_make_label">相机制造商</string>
     <string name="exif_camera_make_hint">例如：Sony、Canon、Google、Nikon</string>

@@ -551,7 +551,7 @@
     <string name="exif_artist_label">Auteur·rice / Photographe</string>
     <string name="exif_artist_hint">ex. Jean Dupont</string>
     <string name="exif_copyright_label">Mention de droit d\'auteur</string>
-    <string name="exif_copyright_hint">ex. © 2026 Mohamad Oday</string>
+    <string name="exif_copyright_hint">ex. © 2026 Votre Nom</string>
     <string name="exif_software_label">Logiciel / Outil</string>
     <string name="exif_camera_make_label">Fabricant de l\'appareil</string>
     <string name="exif_camera_make_hint">ex. Sony, Canon, Google, Nikon</string>

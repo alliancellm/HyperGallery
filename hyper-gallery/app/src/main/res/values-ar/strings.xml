@@ -588,7 +588,7 @@
     <string name="exif_artist_label">المؤلف / المصور</string>
     <string name="exif_artist_hint">مثال: محمد عدي</string>
     <string name="exif_copyright_label">إشعار حقوق النشر</string>
-    <string name="exif_copyright_hint">مثال: © 2026 Mohamad Oday</string>
+    <string name="exif_copyright_hint">مثال: © 2026 الاسم</string>
     <string name="exif_software_label">البرنامج / الأداة</string>
     <string name="exif_camera_make_label">الشركة المصنعة للكاميرا</string>
     <string name="exif_camera_make_hint">مثال: Sony، Canon، Google، Nikon</string>

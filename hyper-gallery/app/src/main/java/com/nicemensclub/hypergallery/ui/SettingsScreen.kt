@@ -106,6 +106,7 @@ import com.nicemensclub.hypergallery.R
 import com.nicemensclub.hypergallery.data.AccentColor
 import com.nicemensclub.hypergallery.data.CornerStyle
 import com.nicemensclub.hypergallery.data.GridSpacing
+import com.nicemensclub.hypergallery.data.NavigationBarStyle
 import com.nicemensclub.hypergallery.data.PreferredEditor
 import com.nicemensclub.hypergallery.data.SettingsPreferences
 import com.nicemensclub.hypergallery.data.SettingsState
@@ -279,7 +280,7 @@ fun SettingsScreen(
                             subtitle = stringResource(R.string.settings_material_you_desc),
                             checked = settings.accentColor == AccentColor.MATERIAL_YOU,
                             onCheckedChange = { isChecked ->
-                                preferences.setAccentColor(if (isChecked) AccentColor.MATERIAL_YOU else AccentColor.HYPER)
+                                preferences.setAccentColor(if (isChecked) AccentColor.MATERIAL_YOU else AccentColor.OCEAN_TEAL)
                             }
                         )
 
@@ -293,12 +294,12 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         listOf(
-                            AccentColor.HYPER to Brush.linearGradient(listOf(Color(0xFF8A4AF3), Color(0xFF6C5CE7))),
-                            AccentColor.LAPIS_MESOPOTAMIA to Brush.linearGradient(listOf(Color(0xFF1976D2), Color(0xFF0288D1))),
-                            AccentColor.EMERALD to Brush.linearGradient(listOf(Color(0xFF00897B), Color(0xFF26A69A))),
-                            AccentColor.ISHTAR_AMBER to Brush.linearGradient(listOf(Color(0xFFF57C00), Color(0xFFFFA726))),
-                            AccentColor.ROSE to Brush.linearGradient(listOf(Color(0xFFD81B60), Color(0xFFEC407A))),
-                            AccentColor.MONOCHROME to Brush.linearGradient(listOf(Color(0xFF18181B), Color(0xFFA1A1AA))),
+                            AccentColor.OCEAN_TEAL to Brush.linearGradient(listOf(Color(0xFF0D6E68), Color(0xFF56CFC6))),
+                            AccentColor.COBALT to Brush.linearGradient(listOf(Color(0xFF1D58B8), Color(0xFF82B1FF))),
+                            AccentColor.FOREST to Brush.linearGradient(listOf(Color(0xFF266C3B), Color(0xFF7FD699))),
+                            AccentColor.TERRACOTTA to Brush.linearGradient(listOf(Color(0xFFB84E14), Color(0xFFFFA576))),
+                            AccentColor.CRIMSON to Brush.linearGradient(listOf(Color(0xFFB01E56), Color(0xFFFF8DB3))),
+                            AccentColor.MONOCHROME to Brush.linearGradient(listOf(Color(0xFF18191B), Color(0xFF9EA5B0))),
                         ).forEach { (accent, brush) ->
                             val isSelected = settings.accentColor == accent
                             Box(
@@ -340,6 +341,32 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(stringResource(R.string.settings_nav_bar_style_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        NavigationBarStyle.values().forEach { style ->
+                            FilterChip(
+                                modifier = Modifier.weight(1f),
+                                selected = settings.navigationBarStyle == style,
+                                onClick = { preferences.setNavigationBarStyle(style) },
+                                label = {
+                                    Text(
+                                        when (style) {
+                                            NavigationBarStyle.FLOATING -> stringResource(R.string.settings_nav_bar_floating)
+                                            NavigationBarStyle.DOCKED -> stringResource(R.string.settings_nav_bar_docked)
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
                     Text(stringResource(R.string.settings_corner_style), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     
                     // 2x2 grid for symmetrical, perfect alignment

@@ -2,7 +2,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Hyper Gallery</string>
-    <string name="app_description">A smart gallery platform that lets you manage your personal media and automatically syncs with groups.</string>
+    <string name="app_description">A fast, private, offline-first Android gallery built for effortless local photo and video management.</string>
     <string name="version_format">Version %1$s (Build %2$d)</string>
 
     <!-- Navigation Tabs -->
@@ -281,7 +281,7 @@
     <string name="exif_artist_label">Author / Photographer</string>
     <string name="exif_artist_hint">e.g. Jane Doe</string>
     <string name="exif_copyright_label">Copyright Notice</string>
-    <string name="exif_copyright_hint">e.g. © 2026 Mohamad Oday</string>
+    <string name="exif_copyright_hint">e.g. © 2026 Your Name</string>
     <string name="exif_software_label">Software / Tool</string>
     <string name="exif_camera_make_label">Camera Manufacturer</string>
     <string name="exif_camera_make_hint">e.g. Sony, Canon, Google, Nikon</string>
@@ -655,4 +655,21 @@
     <string name="editor_reset_adjustments">Reset</string>
     <string name="editor_resize_title">Resize Image</string>
     <string name="editor_apply">Apply</string>
+    <string name="about_open_source_notice">HyperGallery is open-source software licensed under GNU GPL v3.0. This Android gallery is independently redesigned and derived from GPL-3.0 open-source foundations; license terms and notices are preserved in LICENSE.</string>
+    <string name="library_overview_label">LOCAL ARCHIVE</string>
+    <string name="library_total_items">%1$d items</string>
+    <string name="library_spaces_section">Spaces</string>
+    <string name="library_tools_section">Tools &amp; Maintenance</string>
+    <string name="filter_all">All</string>
+    <string name="filter_photos">Photos</string>
+    <string name="filter_videos">Videos</string>
+    <string name="filter_screenshots">Screenshots</string>
+    <string name="filter_raw">RAW</string>
+    <string name="filter_gif">GIF</string>
+    <string name="action_reset_filter">Reset filter</string>
+    <string name="empty_filtered_media">No items match this filter</string>
+    <string name="header_albums_count">%1$d albums</string>
+    <string name="settings_nav_bar_style_title">Navigation Bar Style</string>
+    <string name="settings_nav_bar_floating">Floating</string>
+    <string name="settings_nav_bar_docked">Flat</string>
 </resources>

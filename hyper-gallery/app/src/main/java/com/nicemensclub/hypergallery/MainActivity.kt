@@ -35,6 +35,9 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.border
@@ -1176,15 +1179,60 @@ private fun getShareUri(context: android.content.Context, item: MediaImage): Uri
 
 @Composable
 private fun PermissionScreen(onGrant: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(24.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Outlined.PhotoLibrary, null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(stringResource(R.string.permission_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text(stringResource(R.string.permission_desc), modifier = Modifier.padding(vertical = 16.dp))
-        Button(onClick = onGrant) { Text(stringResource(R.string.permission_button)) }
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.PhotoLibrary,
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                Text(
+                    stringResource(R.string.permission_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    stringResource(R.string.permission_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(4.dp))
+                Button(
+                    onClick = onGrant,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) {
+                    Text(stringResource(R.string.permission_button))
+                }
+            }
+        }
     }
 }
 
@@ -1403,6 +1451,23 @@ private fun GalleryScaffold(
     var activeOverlayScreen by remember { mutableStateOf<String?>(null) }
     var fileSearchQuery by remember { mutableStateOf("") }
     var isFileSearching by remember { mutableStateOf(false) }
+    var quickFilter by remember { mutableStateOf(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL) }
+
+    val availableQuickFilters = remember(images) {
+        buildList {
+            add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL)
+            add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.PHOTOS)
+            if (images.any { it.isVideo }) add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.VIDEOS)
+            if (images.any { com.nicemensclub.hypergallery.ui.TimelineQuickFilter.SCREENSHOTS.matches(it) }) {
+                add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.SCREENSHOTS)
+            }
+            if (images.any { it.isRaw }) add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.RAW)
+            if (images.any { it.isGif }) add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.GIF)
+        }
+    }
+    val totalVideosCount = remember(images) { images.count { it.isVideo } }
+    val totalStorageBytes = remember(images) { images.sumOf { it.sizeBytes } }
+    val totalAlbumsCount = remember(images) { images.map { it.bucketId }.distinct().size }
 
     fun filterMediaList(list: List<MediaImage>, query: String): List<MediaImage> {
         if (query.isBlank()) return list
@@ -1422,7 +1487,11 @@ private fun GalleryScaffold(
         }
     }
 
-    val displayedPhotos = remember(images, fileSearchQuery) { filterMediaList(images, fileSearchQuery) }
+    val displayedPhotos = remember(images, fileSearchQuery, quickFilter) {
+        val searched = filterMediaList(images, fileSearchQuery)
+        if (quickFilter == com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL) searched
+        else searched.filter { quickFilter.matches(it) }
+    }
     val displayedFavoritePhotos = remember(favoriteImages, fileSearchQuery) { filterMediaList(favoriteImages, fileSearchQuery) }
     val displayedAlbumPhotos = remember(selectedAlbum, fileSearchQuery, albumMediaSort) {
         selectedAlbum?.let { album ->
@@ -1590,7 +1659,25 @@ private fun GalleryScaffold(
                                 Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         } else {
-                            Text(count, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val headerSubtitle = when {
+                                destination == 0 -> stringResource(R.string.library_total_items, displayedPhotos.size)
+                                destination == 1 && selectedAlbum != null -> stringResource(R.string.library_total_items, displayedAlbumPhotos.size)
+                                destination == 1 -> stringResource(R.string.header_albums_count, totalAlbumsCount)
+                                destination == 2 -> stringResource(R.string.library_total_items, displayedFavoritePhotos.size)
+                                else -> null
+                            }
+                            Column {
+                                Text(count, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (headerSubtitle != null) {
+                                    Text(
+                                        text = headerSubtitle,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
                         }
                     }
                 },
@@ -1816,45 +1903,36 @@ private fun GalleryScaffold(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ),
+            )
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isAmoled) 0.3f else 0.5f),
             )
           }
         },
             bottomBar = {
                 if (!isLandscape && selectedIds.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Surface(
-                            color = if (isAmoled) Color.Black.copy(alpha = 0.90f) else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.90f),
-                            shape = RoundedCornerShape(28.dp),
-                            shadowElevation = 8.dp,
-                            tonalElevation = 4.dp,
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isAmoled) 0.45f else 0.25f)
-                            ),
-                            modifier = Modifier.widthIn(max = 500.dp)
-                        ) {
-                            NavigationBar(
-                                containerColor = Color.Transparent,
-                                windowInsets = WindowInsets(0, 0, 0, 0),
-                                modifier = Modifier.height(64.dp)
-                            ) {
-                                labels.forEachIndexed { index, label ->
-                                    NavigationBarItem(
-                                        selected = destination == index,
-                                        onClick = { handleTabSelected(index) },
-                                        icon = { AnimatedNavigationIcon(icons[index], destination == index, label) },
-                                        label = { Text(label) },
-                                        alwaysShowLabel = true,
-                                    )
-                                }
-                            }
+                    when (settings.navigationBarStyle) {
+                        com.nicemensclub.hypergallery.data.NavigationBarStyle.FLOATING -> {
+                            com.nicemensclub.hypergallery.ui.HyperFloatingBottomBar(
+                                labels = labels,
+                                icons = icons,
+                                selectedIndex = destination,
+                                isAmoled = isAmoled,
+                                onSelect = handleTabSelected,
+                            )
+                        }
+                        com.nicemensclub.hypergallery.data.NavigationBarStyle.DOCKED -> {
+                            com.nicemensclub.hypergallery.ui.HyperDockedBottomBar(
+                                labels = labels,
+                                icons = icons,
+                                selectedIndex = destination,
+                                isAmoled = isAmoled,
+                                onSelect = handleTabSelected,
+                            )
                         }
                     }
                 }
@@ -1897,26 +1975,51 @@ private fun GalleryScaffold(
                   )
                 }
               ) {
-                if (displayedPhotos.isNotEmpty()) PhotoGrid(
-                  displayedPhotos, padding, photoGridState, cellSize = photoCellSize, onCellSizeChange = onCellSizeChange,
-                  showTimeline = settings.showTimelineHeaders && fileSearchQuery.isBlank(),
-                  timelineDateFormat = settings.timelineDateFormat,
-                  customTimelineDateFormat = settings.customTimelineDateFormat,
-                  useRelativeDates = settings.useRelativeDates,
-                  showDayOfWeek = settings.showDayOfWeek,
-                  abbreviateDayOfWeek = settings.abbreviateDayOfWeek,
-                  smartYearHiding = settings.smartYearHiding,
-                  cornerStyle = settings.cornerStyle,
-                  gridSpacing = settings.gridSpacing,
-                  showVideoDuration = settings.showVideoDurationBadge,
-                  showFormatBadge = settings.showMediaFormatBadge,
-                  selectedIds = selectedIds,
-                  onToggleSelection = if (onPick == null) ::toggleSelection else null,
-                  onSetSelection = if (onPick == null) ::setSelection else null,
-                  onSetDateSelection = if (onPick == null) ::setDateSelection else null,
-                ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { viewerImages = displayedPhotos; selectedId = it.id } }
-                else if (fileSearchQuery.isNotBlank()) EmptyState(stringResource(R.string.empty_search_files, fileSearchQuery), padding)
-                else EmptyState(stringResource(R.string.empty_photos), padding)
+                Column(Modifier.fillMaxSize()) {
+                  if (images.isNotEmpty() && !isFileSearching) {
+                    com.nicemensclub.hypergallery.ui.TimelineFilterBar(
+                      selected = quickFilter,
+                      availableFilters = availableQuickFilters,
+                      activeCount = displayedPhotos.size,
+                      onSelect = { quickFilter = it },
+                      modifier = Modifier.padding(top = padding.calculateTopPadding()),
+                    )
+                  }
+                  val gridPadding = if (images.isNotEmpty() && !isFileSearching) {
+                    PaddingValues(
+                      start = padding.calculateStartPadding(layoutDirection),
+                      top = 0.dp,
+                      end = padding.calculateEndPadding(layoutDirection),
+                      bottom = padding.calculateBottomPadding(),
+                    )
+                  } else padding
+                  if (displayedPhotos.isNotEmpty()) PhotoGrid(
+                    displayedPhotos, gridPadding, photoGridState, cellSize = photoCellSize, onCellSizeChange = onCellSizeChange,
+                    showTimeline = settings.showTimelineHeaders && fileSearchQuery.isBlank(),
+                    timelineDateFormat = settings.timelineDateFormat,
+                    customTimelineDateFormat = settings.customTimelineDateFormat,
+                    useRelativeDates = settings.useRelativeDates,
+                    showDayOfWeek = settings.showDayOfWeek,
+                    abbreviateDayOfWeek = settings.abbreviateDayOfWeek,
+                    smartYearHiding = settings.smartYearHiding,
+                    cornerStyle = settings.cornerStyle,
+                    gridSpacing = settings.gridSpacing,
+                    showVideoDuration = settings.showVideoDurationBadge,
+                    showFormatBadge = settings.showMediaFormatBadge,
+                    selectedIds = selectedIds,
+                    onToggleSelection = if (onPick == null) ::toggleSelection else null,
+                    onSetSelection = if (onPick == null) ::setSelection else null,
+                    onSetDateSelection = if (onPick == null) ::setDateSelection else null,
+                  ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { viewerImages = displayedPhotos; selectedId = it.id } }
+                  else if (fileSearchQuery.isNotBlank()) EmptyState(stringResource(R.string.empty_search_files, fileSearchQuery), gridPadding)
+                  else if (quickFilter != com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL) EmptyState(
+                    message = stringResource(R.string.empty_filtered_media),
+                    padding = gridPadding,
+                    actionLabel = stringResource(R.string.action_reset_filter),
+                    onAction = { quickFilter = com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL },
+                  )
+                  else EmptyState(stringResource(R.string.empty_photos), gridPadding)
+                }
               }
             }
             1 -> {
@@ -2364,7 +2467,15 @@ private fun GalleryScaffold(
                             },
                             onBack = { librarySection = null }
                         )
-                        else -> LibraryScreen(padding, trashed.size, lockedMedia.size) {
+                        else -> LibraryScreen(
+                            padding = padding,
+                            trashCount = trashed.size,
+                            lockedCount = lockedMedia.size,
+                            totalItemsCount = images.size,
+                            totalVideosCount = totalVideosCount,
+                            totalFavoritesCount = favoriteImages.size,
+                            totalStorageBytes = totalStorageBytes,
+                        ) {
                             if (it == "rescan") {
                                 onRescanMedia()
                             } else {
@@ -3800,11 +3911,23 @@ private fun PhotoViewer(
             } else {
                 "$pageCountText · ${current.name}"
             }
-            Column(modifier = Modifier.weight(1f).padding(horizontal = 8.dp)) {
+            Column(modifier = Modifier.weight(1f).padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(primaryHeaderText, color = Color.White, style = MaterialTheme.typography.titleMedium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(secondaryHeaderText, color = Color.White.copy(alpha = .75f),
-                    style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        secondaryHeaderText,
+                        color = Color.White.copy(alpha = .75f),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    com.nicemensclub.hypergallery.ui.HyperViewerMetaBadge(media = current)
+                }
             }
             IconButton(onClick = { showInfo = true }) { Icon(Icons.Outlined.Info, stringResource(R.string.details_title), tint = Color.White) }
             if (!isLocked && !isInTrash && current.id > 0) {
@@ -4125,9 +4248,9 @@ private fun PhotoViewer(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
-                shape = RoundedCornerShape(32.dp),
-                tonalElevation = 8.dp,
+                color = Color(0xFF0E1013).copy(alpha = 0.92f),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
             ) {
               val isFav = current.id in favorites
               val favScale by animateFloatAsState(
@@ -4175,7 +4298,7 @@ private fun PhotoViewer(
                         ViewerIconButton(
                             icon = if (isFav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             label = if (isFav) stringResource(R.string.action_favorited) else stringResource(R.string.action_favorite),
-                            tint = if (isFav) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            tint = if (isFav) MaterialTheme.colorScheme.primary else Color(0xFFF1F3F5),
                             scaleEffect = favScale,
                             modifier = Modifier.weight(1f),
                         ) { onToggleFavorite(current.id) }
@@ -4783,21 +4906,32 @@ private fun ViewerIconButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     modifier: Modifier = Modifier,
-    tint: Color = MaterialTheme.colorScheme.onSurface,
+    tint: Color = Color(0xFFF1F3F5),
     scaleEffect: Float = 1f,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
-    IconButton(
-        onClick = onClick,
-        modifier = modifier.height(48.dp)
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
             tint = tint,
             modifier = Modifier
-                .size(24.dp)
-                .scale(scaleEffect)
+                .size(22.dp)
+                .scale(scaleEffect),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = tint.copy(alpha = 0.85f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -5257,8 +5391,48 @@ private fun RenameFileDialog(
 }
 
 @Composable
-private fun EmptyState(message: String, padding: PaddingValues) {
-    Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-        Text(message, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun EmptyState(
+    message: String,
+    padding: PaddingValues,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Box(
+        Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.PhotoLibrary,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+            Text(
+                text = message,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            if (actionLabel != null && onAction != null) {
+                FilledTonalButton(
+                    onClick = onAction,
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Text(actionLabel)
+                }
+            }
+        }
     }
 }

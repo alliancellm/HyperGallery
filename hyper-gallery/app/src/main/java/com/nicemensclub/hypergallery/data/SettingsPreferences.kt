@@ -9,9 +9,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import com.nicemensclub.hypergallery.R
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
-enum class AccentColor { MATERIAL_YOU, HYPER, LAPIS_MESOPOTAMIA, EMERALD, ISHTAR_AMBER, ROSE, MONOCHROME }
+enum class AccentColor { MATERIAL_YOU, OCEAN_TEAL, COBALT, FOREST, TERRACOTTA, CRIMSON, MONOCHROME }
 enum class CornerStyle(val dp: Int) { SHARP(0), CLASSIC(4), ROUNDED(12), SQUIRCLE(18) }
 enum class GridSpacing(val dp: Int) { COMPACT(2), STANDARD(4), RELAXED(8) }
+enum class NavigationBarStyle { FLOATING, DOCKED }
 enum class StartupTab(val pageIndex: Int) { PHOTOS(0), ALBUMS(1), FAVORITES(2), LIBRARY(3) }
 enum class PreferredEditor { ALWAYS_ASK, BUILT_IN, EXTERNAL }
 
@@ -82,8 +83,9 @@ fun detectBestLanguage(): String {
 data class SettingsState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val amoledBlack: Boolean = false,
-    val accentColor: AccentColor = AccentColor.MATERIAL_YOU,
+    val accentColor: AccentColor = AccentColor.OCEAN_TEAL,
     val cornerStyle: CornerStyle = CornerStyle.ROUNDED,
+    val navigationBarStyle: NavigationBarStyle = NavigationBarStyle.FLOATING,
     val gridSpacing: GridSpacing = GridSpacing.STANDARD,
     val photoGridSize: Float = 105f,
     val albumGridSize: Float = 156f,
@@ -136,6 +138,7 @@ class SettingsPreferences(context: Context) {
     fun setAmoledBlack(enabled: Boolean) = update { copy(amoledBlack = enabled) }
     fun setAccentColor(color: AccentColor) = update { copy(accentColor = color) }
     fun setCornerStyle(style: CornerStyle) = update { copy(cornerStyle = style) }
+    fun setNavigationBarStyle(style: NavigationBarStyle) = update { copy(navigationBarStyle = style) }
     fun setGridSpacing(spacing: GridSpacing) = update { copy(gridSpacing = spacing) }
     fun setPhotoGridSize(size: Float) = update { copy(photoGridSize = size.coerceIn(36f, 340f)) }
     fun setAlbumGridSize(size: Float) = update { copy(albumGridSize = size.coerceIn(48f, 450f)) }
@@ -214,6 +217,7 @@ class SettingsPreferences(context: Context) {
         val themeModeStr = prefs.getString("theme_mode", null)
         val accentStr = prefs.getString("accent_color", null)
         val cornerStr = prefs.getString("corner_style", null)
+        val navBarStyleStr = prefs.getString("navigation_bar_style", null)
         val spacingStr = prefs.getString("grid_spacing", null)
         val startupStr = prefs.getString("startup_tab", null)
         val dateFormatStr = prefs.getString("timeline_date_format", null)
@@ -221,8 +225,16 @@ class SettingsPreferences(context: Context) {
         return SettingsState(
             themeMode = runCatching { ThemeMode.valueOf(themeModeStr.orEmpty()) }.getOrDefault(ThemeMode.SYSTEM),
             amoledBlack = prefs.getBoolean("amoled_black", false),
-            accentColor = runCatching { AccentColor.valueOf(accentStr.orEmpty()) }.getOrDefault(AccentColor.MATERIAL_YOU),
+            accentColor = when (accentStr) {
+                "HYPER" -> AccentColor.OCEAN_TEAL
+                "LAPIS_MESOPOTAMIA" -> AccentColor.COBALT
+                "EMERALD" -> AccentColor.FOREST
+                "ISHTAR_AMBER" -> AccentColor.TERRACOTTA
+                "ROSE" -> AccentColor.CRIMSON
+                else -> runCatching { AccentColor.valueOf(accentStr.orEmpty()) }.getOrDefault(AccentColor.OCEAN_TEAL)
+            },
             cornerStyle = runCatching { CornerStyle.valueOf(cornerStr.orEmpty()) }.getOrDefault(CornerStyle.ROUNDED),
+            navigationBarStyle = runCatching { NavigationBarStyle.valueOf(navBarStyleStr.orEmpty()) }.getOrDefault(NavigationBarStyle.FLOATING),
             gridSpacing = runCatching { GridSpacing.valueOf(spacingStr.orEmpty()) }.getOrDefault(GridSpacing.STANDARD),
             photoGridSize = prefs.getFloat("photo_grid_size", 105f),
             albumGridSize = prefs.getFloat("album_grid_size", 156f),
@@ -274,6 +286,7 @@ class SettingsPreferences(context: Context) {
             .putBoolean("amoled_black", state.amoledBlack)
             .putString("accent_color", state.accentColor.name)
             .putString("corner_style", state.cornerStyle.name)
+            .putString("navigation_bar_style", state.navigationBarStyle.name)
             .putString("grid_spacing", state.gridSpacing.name)
             .putFloat("photo_grid_size", state.photoGridSize)
             .putFloat("album_grid_size", state.albumGridSize)

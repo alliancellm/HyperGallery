@@ -2,7 +2,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Hiper Galeri</string>
-    <string name="app_description">Kişisel medya dosyalarınızı yönetmenize olanak tanıyan ve gruplarla otomatik olarak senkronize olan akıllı bir galeri platformu.</string>
+    <string name="app_description">Yerel fotoğraf ve videolarınızı hızlı, reklamsız ve tamamen çevrimdışı yönetmeniz için tasarlanmış Android galeri uygulaması.</string>
     <string name="version_format">Sürüm %1$s (Yapı %2$d)</string>
 
     <!-- Navigation Tabs -->
@@ -489,4 +489,21 @@
     <string name="search_files_placeholder">Fotoğraf, video, format ara…</string>
     <string name="empty_search_files">"%1$s" ile eşleşen dosya yok</string>
     <string name="action_search">Ara</string>
+    <string name="about_open_source_notice">Hiper Galeri, GNU GPL v3.0 lisansı altında açık kaynaklı bir yazılımdır. Bu Android galeri uygulaması GPL-3.0 açık kaynak temeli üzerinden bağımsız olarak yeniden tasarlanmıştır; lisans koşulları ve bildirimleri LICENSE dosyasında korunmaktadır.</string>
+    <string name="library_overview_label">YEREL ARŞİV</string>
+    <string name="library_total_items">%1$d öğe</string>
+    <string name="library_spaces_section">Alanlar</string>
+    <string name="library_tools_section">Araçlar ve Bakım</string>
+    <string name="filter_all">Tümü</string>
+    <string name="filter_photos">Fotoğraflar</string>
+    <string name="filter_videos">Videolar</string>
+    <string name="filter_screenshots">Ekran Görüntüleri</string>
+    <string name="filter_raw">RAW</string>
+    <string name="filter_gif">GIF</string>
+    <string name="action_reset_filter">Filtreyi sıfırla</string>
+    <string name="empty_filtered_media">Bu filtreye uyan öğe yok</string>
+    <string name="header_albums_count">%1$d albüm</string>
+    <string name="settings_nav_bar_style_title">Alt Gezinme Çubuğu Stili</string>
+    <string name="settings_nav_bar_floating">Yüzen</string>
+    <string name="settings_nav_bar_docked">Düz</string>
 </resources>
