@@ -1,13 +1,15 @@
 package com.nicemensclub.hypergallery.ui
 
+import android.content.Context
+import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -43,12 +45,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -61,44 +64,98 @@ import com.nicemensclub.hypergallery.data.isGif
 import com.nicemensclub.hypergallery.data.isRaw
 import com.nicemensclub.hypergallery.data.isScreenshot
 
+/**
+ * Centralized motion tokens for HyperGallery.
+ * All durations and curves are defined here to keep every transition cohesive and interruptible.
+ */
 object HyperMotion {
     val EmphasizedEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-    const val DurationShort = 180
-    const val DurationMedium = 260
-    const val DurationLong = 320
+    val StandardEasing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
+
+    // Micro interactions: icon crossfade, selection checkbox/border, chip states (120-200 ms)
+    const val DurationMicro = 160
+
+    // Surface & component transitions: bars, sheets, tabs, filter bar (200-300 ms)
+    const val DurationSurface = 240
+    const val DurationSurfaceExit = 180
+
+    // Container transform: thumbnail <-> fullscreen photo/video (280-380 ms, no overshoot)
+    const val DurationContainerOpen = 320
+    const val DurationContainerClose = 290
+    const val DurationContainerFallbackClose = 220
+
+    // High-damping / critically damped spring for interruptible physics without bounce
+    fun <T> settledSpring() = spring<T>(
+        dampingRatio = 0.88f,
+        stiffness = Spring.StiffnessMediumLow,
+    )
+
+    fun <T> microSpring() = spring<T>(
+        dampingRatio = 0.90f,
+        stiffness = Spring.StiffnessMedium,
+    )
+
+    fun isSystemAnimationDisabled(context: Context): Boolean = runCatching {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+    }.getOrDefault(false)
 
     fun drillTransition(isForward: Boolean): ContentTransform {
-        val enterOffset: (Int) -> Int = { width -> if (isForward) width / 7 else -width / 10 }
-        val exitOffset: (Int) -> Int = { width -> if (isForward) -width / 10 else width / 7 }
+        val enterOffset: (Int) -> Int = { width -> if (isForward) width / 8 else -width / 12 }
+        val exitOffset: (Int) -> Int = { width -> if (isForward) -width / 12 else width / 8 }
         return (
-            fadeIn(tween(DurationMedium, easing = EmphasizedEasing)) +
+            fadeIn(tween(DurationSurface, easing = EmphasizedEasing)) +
                 slideInHorizontally(
-                    animationSpec = tween(DurationMedium, easing = EmphasizedEasing),
+                    animationSpec = tween(DurationSurface, easing = EmphasizedEasing),
                     initialOffsetX = enterOffset,
                 ) +
                 scaleIn(
-                    animationSpec = tween(DurationMedium, easing = EmphasizedEasing),
-                    initialScale = if (isForward) 0.97f else 0.99f,
+                    animationSpec = tween(DurationSurface, easing = EmphasizedEasing),
+                    initialScale = if (isForward) 0.98f else 0.99f,
                 )
             ) togetherWith (
-            fadeOut(tween(DurationShort, easing = EmphasizedEasing)) +
+            fadeOut(tween(DurationSurfaceExit, easing = EmphasizedEasing)) +
                 slideOutHorizontally(
-                    animationSpec = tween(DurationShort, easing = EmphasizedEasing),
+                    animationSpec = tween(DurationSurfaceExit, easing = EmphasizedEasing),
                     targetOffsetX = exitOffset,
                 ) +
                 scaleOut(
-                    animationSpec = tween(DurationShort, easing = EmphasizedEasing),
-                    targetScale = if (isForward) 0.99f else 0.97f,
+                    animationSpec = tween(DurationSurfaceExit, easing = EmphasizedEasing),
+                    targetScale = if (isForward) 0.99f else 0.98f,
                 )
             )
     }
 
     fun gentleCrossfade(): ContentTransform = (
-        fadeIn(tween(200, easing = EmphasizedEasing)) +
-            scaleIn(tween(220, easing = EmphasizedEasing), initialScale = 0.985f)
+        fadeIn(tween(DurationMicro + 20, easing = EmphasizedEasing)) +
+            scaleIn(tween(DurationSurface, easing = EmphasizedEasing), initialScale = 0.99f)
         ) togetherWith (
-        fadeOut(tween(150, easing = EmphasizedEasing))
+        fadeOut(tween(DurationMicro - 20, easing = EmphasizedEasing))
         )
+}
+
+/**
+ * Tracks on-screen window bounds of currently visible media thumbnails so PhotoViewer
+ * can expand from and shrink back to the exact grid item coordinates.
+ */
+@Stable
+class ThumbnailBoundsRegistry {
+    private val boundsMap = HashMap<Long, Rect>()
+
+    fun update(mediaId: Long, rect: Rect) {
+        if (rect.width > 1f && rect.height > 1f) {
+            boundsMap[mediaId] = rect
+        }
+    }
+
+    fun remove(mediaId: Long) {
+        boundsMap.remove(mediaId)
+    }
+
+    fun get(mediaId: Long): Rect? = boundsMap[mediaId]
 }
 
 enum class TimelineQuickFilter {
@@ -149,18 +206,13 @@ fun TimelineFilterBar(
             val isSelected = filter == selected
             val containerColor by animateColorAsState(
                 targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
-                animationSpec = tween(200, easing = HyperMotion.EmphasizedEasing),
+                animationSpec = tween(HyperMotion.DurationMicro, easing = HyperMotion.EmphasizedEasing),
                 label = "filter_bg",
             )
             val contentColor by animateColorAsState(
                 targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(200, easing = HyperMotion.EmphasizedEasing),
+                animationSpec = tween(HyperMotion.DurationMicro, easing = HyperMotion.EmphasizedEasing),
                 label = "filter_fg",
-            )
-            val chipScale by animateFloatAsState(
-                targetValue = if (isSelected) 1.03f else 1f,
-                animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
-                label = "filter_scale",
             )
             Surface(
                 onClick = { onSelect(filter) },
@@ -168,8 +220,7 @@ fun TimelineFilterBar(
                 color = containerColor,
                 border = if (isSelected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
                 modifier = Modifier
-                    .scale(chipScale)
-                    .animateContentSize(animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)),
+                    .animateContentSize(animationSpec = HyperMotion.microSpring()),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -183,8 +234,10 @@ fun TimelineFilterBar(
                     )
                     AnimatedVisibility(
                         visible = isSelected && filter != TimelineQuickFilter.ALL,
-                        enter = fadeIn(tween(180)) + expandHorizontally(tween(200, easing = HyperMotion.EmphasizedEasing)),
-                        exit = fadeOut(tween(140)) + shrinkHorizontally(tween(160, easing = HyperMotion.EmphasizedEasing)),
+                        enter = fadeIn(tween(HyperMotion.DurationMicro)) +
+                            expandHorizontally(tween(HyperMotion.DurationMicro + 20, easing = HyperMotion.EmphasizedEasing)),
+                        exit = fadeOut(tween(120)) +
+                            shrinkHorizontally(tween(HyperMotion.DurationMicro, easing = HyperMotion.EmphasizedEasing)),
                     ) {
                         Text(
                             text = activeCount.toString(),
@@ -201,7 +254,8 @@ fun TimelineFilterBar(
 @Composable
 fun HyperFloatingBottomBar(
     labels: List<String>,
-    icons: List<ImageVector>,
+    outlinedIcons: List<ImageVector>,
+    filledIcons: List<ImageVector>,
     selectedIndex: Int,
     isAmoled: Boolean,
     onSelect: (Int) -> Unit,
@@ -231,7 +285,8 @@ fun HyperFloatingBottomBar(
         ) {
             HyperBottomBarItemsRow(
                 labels = labels,
-                icons = icons,
+                outlinedIcons = outlinedIcons,
+                filledIcons = filledIcons,
                 selectedIndex = selectedIndex,
                 onSelect = onSelect,
                 modifier = Modifier
@@ -246,7 +301,8 @@ fun HyperFloatingBottomBar(
 @Composable
 fun HyperDockedBottomBar(
     labels: List<String>,
-    icons: List<ImageVector>,
+    outlinedIcons: List<ImageVector>,
+    filledIcons: List<ImageVector>,
     selectedIndex: Int,
     isAmoled: Boolean,
     onSelect: (Int) -> Unit,
@@ -264,7 +320,8 @@ fun HyperDockedBottomBar(
             )
             HyperBottomBarItemsRow(
                 labels = labels,
-                icons = icons,
+                outlinedIcons = outlinedIcons,
+                filledIcons = filledIcons,
                 selectedIndex = selectedIndex,
                 onSelect = onSelect,
                 modifier = Modifier
@@ -280,7 +337,8 @@ fun HyperDockedBottomBar(
 @Composable
 private fun HyperBottomBarItemsRow(
     labels: List<String>,
-    icons: List<ImageVector>,
+    outlinedIcons: List<ImageVector>,
+    filledIcons: List<ImageVector>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -294,33 +352,22 @@ private fun HyperBottomBarItemsRow(
             val selected = index == selectedIndex
             val pillColor by animateColorAsState(
                 targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                animationSpec = tween(220, easing = HyperMotion.EmphasizedEasing),
+                animationSpec = tween(HyperMotion.DurationMicro, easing = HyperMotion.EmphasizedEasing),
                 label = "nav_pill",
             )
             val iconTint by animateColorAsState(
                 targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(220, easing = HyperMotion.EmphasizedEasing),
+                animationSpec = tween(HyperMotion.DurationMicro, easing = HyperMotion.EmphasizedEasing),
                 label = "nav_icon",
             )
             val labelColor by animateColorAsState(
                 targetValue = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(220, easing = HyperMotion.EmphasizedEasing),
+                animationSpec = tween(HyperMotion.DurationMicro, easing = HyperMotion.EmphasizedEasing),
                 label = "nav_label",
             )
-            val iconScale by animateFloatAsState(
-                targetValue = if (selected) 1.12f else 1.0f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
-                label = "nav_icon_scale",
-            )
             val pillHorizontalPadding by animateDpAsState(
-                targetValue = if (selected) 16.dp else 8.dp,
-                animationSpec = spring(
-                    dampingRatio = 0.78f,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
+                targetValue = if (selected) 16.dp else 10.dp,
+                animationSpec = tween(HyperMotion.DurationMicro + 20, easing = HyperMotion.EmphasizedEasing),
                 label = "nav_pill_pad",
             )
             Column(
@@ -343,14 +390,18 @@ private fun HyperBottomBarItemsRow(
                         .padding(horizontal = pillHorizontalPadding, vertical = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = icons[index],
-                        contentDescription = label,
-                        tint = iconTint,
-                        modifier = Modifier
-                            .size(21.dp)
-                            .scale(iconScale),
-                    )
+                    Crossfade(
+                        targetState = selected,
+                        animationSpec = tween(HyperMotion.DurationMicro, easing = HyperMotion.EmphasizedEasing),
+                        label = "nav_icon_fill_transition",
+                    ) { isSelected ->
+                        Icon(
+                            imageVector = if (isSelected) filledIcons[index] else outlinedIcons[index],
+                            contentDescription = label,
+                            tint = iconTint,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
                 Text(
                     text = label,
@@ -392,7 +443,7 @@ fun HyperViewerMetaBadge(media: MediaImage, modifier: Modifier = Modifier) {
         shape = RoundedCornerShape(6.dp),
         color = Color.White.copy(alpha = 0.14f),
         border = BorderStroke(0.75.dp, Color.White.copy(alpha = 0.22f)),
-        modifier = modifier.animateContentSize(animationSpec = tween(180)),
+        modifier = modifier.animateContentSize(animationSpec = tween(HyperMotion.DurationMicro)),
     ) {
         Text(
             text = text,

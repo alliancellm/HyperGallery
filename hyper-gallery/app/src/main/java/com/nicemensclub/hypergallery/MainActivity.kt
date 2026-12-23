@@ -35,8 +35,14 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.PhotoAlbum
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -1417,7 +1423,9 @@ private fun GalleryScaffold(
     val favoritesTabLabel = stringResource(R.string.tab_favorites)
     val libraryTabLabel = stringResource(R.string.tab_library)
     val labels = listOf(photoTabLabel, albumsTabLabel, favoritesTabLabel, libraryTabLabel)
-    val icons = remember { listOf(Icons.Outlined.PhotoLibrary, Icons.Outlined.PhotoAlbum, Icons.Outlined.FavoriteBorder, Icons.Outlined.Dashboard) }
+    val outlinedIcons = remember { listOf(Icons.Outlined.PhotoLibrary, Icons.Outlined.PhotoAlbum, Icons.Outlined.FavoriteBorder, Icons.Outlined.Dashboard) }
+    val filledIcons = remember { listOf(Icons.Filled.PhotoLibrary, Icons.Filled.PhotoAlbum, Icons.Filled.Favorite, Icons.Filled.Dashboard) }
+    val thumbnailBoundsRegistry = remember { com.nicemensclub.hypergallery.ui.ThumbnailBoundsRegistry() }
     val photoCellSize = customCellSize
     val onCellSizeChange: (androidx.compose.ui.unit.Dp) -> Unit = { newSize ->
         customCellSize = newSize
@@ -1959,7 +1967,8 @@ private fun GalleryScaffold(
                             com.nicemensclub.hypergallery.data.NavigationBarStyle.FLOATING -> {
                                 com.nicemensclub.hypergallery.ui.HyperFloatingBottomBar(
                                     labels = labels,
-                                    icons = icons,
+                                    outlinedIcons = outlinedIcons,
+                                    filledIcons = filledIcons,
                                     selectedIndex = destination,
                                     isAmoled = isAmoled,
                                     onSelect = handleTabSelected,
@@ -1968,7 +1977,8 @@ private fun GalleryScaffold(
                             com.nicemensclub.hypergallery.data.NavigationBarStyle.DOCKED -> {
                                 com.nicemensclub.hypergallery.ui.HyperDockedBottomBar(
                                     labels = labels,
-                                    icons = icons,
+                                    outlinedIcons = outlinedIcons,
+                                    filledIcons = filledIcons,
                                     selectedIndex = destination,
                                     isAmoled = isAmoled,
                                     onSelect = handleTabSelected,
@@ -2059,6 +2069,7 @@ private fun GalleryScaffold(
                       showVideoDuration = settings.showVideoDurationBadge,
                       showFormatBadge = settings.showMediaFormatBadge,
                       selectedIds = selectedIds,
+                      boundsRegistry = thumbnailBoundsRegistry,
                       onToggleSelection = if (onPick == null) ::toggleSelection else null,
                       onSetSelection = if (onPick == null) ::setSelection else null,
                       onSetDateSelection = if (onPick == null) ::setDateSelection else null,
@@ -2108,7 +2119,7 @@ private fun GalleryScaffold(
                   gridSpacing = settings.gridSpacing,
                   showVideoDuration = settings.showVideoDurationBadge,
                   showFormatBadge = settings.showMediaFormatBadge,
-                  selectedIds = selectedIds, onToggleSelection = if (onPick == null) ::toggleSelection else null,
+                  selectedIds = selectedIds, boundsRegistry = thumbnailBoundsRegistry, onToggleSelection = if (onPick == null) ::toggleSelection else null,
                   onSetSelection = if (onPick == null) ::setSelection else null,
                   onSetDateSelection = if (onPick == null) ::setDateSelection else null,
                 ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { viewerImages = displayedAlbumPhotos; selectedId = it.id } }
@@ -2569,6 +2580,7 @@ private fun GalleryScaffold(
                     showVideoDuration = settings.showVideoDurationBadge,
                     showFormatBadge = settings.showMediaFormatBadge,
                     selectedIds = selectedIds,
+                    boundsRegistry = thumbnailBoundsRegistry,
                     onToggleSelection = if (onPick == null) ::toggleSelection else null,
                     onSetSelection = if (onPick == null) ::setSelection else null,
                     onSetDateSelection = if (onPick == null) ::setDateSelection else null,
@@ -2584,45 +2596,26 @@ private fun GalleryScaffold(
     AnimatedVisibility(
         visible = showFloatingBar,
         modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .navigationBarsPadding()
-            .padding(bottom = 10.dp),
-        enter = fadeIn(tween(180)) + slideInVertically(
-            animationSpec = tween(220, easing = FastOutSlowInEasing),
-            initialOffsetY = { it }
-        ),
-        exit = fadeOut(tween(150)) + slideOutVertically(
-            animationSpec = tween(180, easing = FastOutSlowInEasing),
-            targetOffsetY = { it }
-        )
-    ) {
-        Surface(
-            color = if (isAmoled) Color.Black.copy(alpha = 0.90f) else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.90f),
-            shape = RoundedCornerShape(28.dp),
-            shadowElevation = 8.dp,
-            tonalElevation = 4.dp,
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isAmoled) 0.45f else 0.25f)
+            .align(Alignment.BottomCenter),
+        enter = fadeIn(tween(com.nicemensclub.hypergallery.ui.HyperMotion.DurationSurface, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+            slideInVertically(
+                animationSpec = com.nicemensclub.hypergallery.ui.HyperMotion.settledSpring(),
+                initialOffsetY = { it },
             ),
-            modifier = Modifier.widthIn(max = 500.dp)
-        ) {
-            NavigationBar(
-                containerColor = Color.Transparent,
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                modifier = Modifier.height(60.dp)
-            ) {
-                labels.forEachIndexed { index, label ->
-                    NavigationBarItem(
-                        selected = destination == index,
-                        onClick = { handleTabSelected(index) },
-                        icon = { AnimatedNavigationIcon(icons[index], destination == index, label) },
-                        label = null,
-                        alwaysShowLabel = false,
-                    )
-                }
-            }
-        }
+        exit = fadeOut(tween(com.nicemensclub.hypergallery.ui.HyperMotion.DurationSurfaceExit)) +
+            slideOutVertically(
+                animationSpec = tween(com.nicemensclub.hypergallery.ui.HyperMotion.DurationSurfaceExit, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing),
+                targetOffsetY = { it },
+            ),
+    ) {
+        com.nicemensclub.hypergallery.ui.HyperFloatingBottomBar(
+            labels = labels,
+            outlinedIcons = outlinedIcons,
+            filledIcons = filledIcons,
+            selectedIndex = destination,
+            isAmoled = isAmoled,
+            onSelect = handleTabSelected,
+        )
     }
 
     if (confirmEmptyTrash) {
@@ -2848,6 +2841,8 @@ private fun GalleryScaffold(
             images = activeImages,
             initialPage = index,
             favorites = favorites,
+            sourceBoundsProvider = { mediaId -> thumbnailBoundsRegistry.get(mediaId) },
+            sourceCornerRadius = settings.cornerStyle.dp.dp,
             autoPlay = settings.autoPlayVideo,
             loop = settings.loopVideo,
             videoDoubleTapToZoom = settings.videoDoubleTapToZoom,
@@ -3193,29 +3188,6 @@ private fun formatBytes(bytes: Long): String = when {
     else -> "$bytes B"
 }
 
-@Composable
-private fun AnimatedNavigationIcon(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    selected: Boolean,
-    label: String,
-) {
-    val scale by animateFloatAsState(
-        if (selected) 1.16f else 1f,
-        tween(260, easing = FastOutSlowInEasing),
-        label = "navigation icon scale",
-    )
-    val rotation by animateFloatAsState(
-        if (selected) 0f else -7f,
-        tween(300, easing = FastOutSlowInEasing),
-        label = "navigation icon rotation",
-    )
-    Icon(icon, label, Modifier.graphicsLayer {
-        scaleX = scale
-        scaleY = scale
-        rotationZ = rotation
-    })
-}
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PhotoGrid(
@@ -3236,6 +3208,7 @@ private fun PhotoGrid(
     showVideoDuration: Boolean = true,
     showFormatBadge: Boolean = true,
     selectedIds: Set<Long> = emptySet(),
+    boundsRegistry: com.nicemensclub.hypergallery.ui.ThumbnailBoundsRegistry? = null,
     onToggleSelection: ((Long) -> Unit)? = null,
     onSetSelection: ((Long, Boolean) -> Unit)? = null,
     onSetDateSelection: ((List<Long>, Boolean) -> Unit)? = null,
@@ -3524,17 +3497,50 @@ private fun PhotoGrid(
               }
               items(group.value, key = { it.id }, contentType = { "photo" }) { image ->
                 val selected = image.id in selectedIds
-                Box((if (scrubberDragging) Modifier else Modifier.animateItem()).aspectRatio(1f).clip(RoundedCornerShape(if (selected) 14.dp else cornerStyle.dp.dp))
-                    .combinedClickable(onClick = {
-                        if (suppressReleaseClickId == image.id) suppressReleaseClickId = null
-                        else onOpen(image)
-                    },
-                        onLongClick = null)) {
+                val animatedCorner by animateDpAsState(
+                    targetValue = if (selected) 14.dp else cornerStyle.dp.dp,
+                    animationSpec = tween(
+                        durationMillis = com.nicemensclub.hypergallery.ui.HyperMotion.DurationMicro,
+                        easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing,
+                    ),
+                    label = "grid_corner",
+                )
+                val animatedSelectScale by animateFloatAsState(
+                    targetValue = if (selected) 0.90f else 1f,
+                    animationSpec = com.nicemensclub.hypergallery.ui.HyperMotion.microSpring(),
+                    label = "grid_select_scale",
+                )
+                if (boundsRegistry != null) {
+                    DisposableEffect(image.id, boundsRegistry) {
+                        onDispose { boundsRegistry.remove(image.id) }
+                    }
+                }
+                Box(
+                    (if (scrubberDragging) Modifier else Modifier.animateItem())
+                        .aspectRatio(1f)
+                        .then(
+                            if (boundsRegistry != null) {
+                                Modifier.onGloballyPositioned { coords ->
+                                    if (coords.isAttached) {
+                                        boundsRegistry.update(image.id, coords.boundsInWindow())
+                                    }
+                                }
+                            } else Modifier
+                        )
+                        .clip(RoundedCornerShape(animatedCorner))
+                        .combinedClickable(
+                            onClick = {
+                                if (suppressReleaseClickId == image.id) suppressReleaseClickId = null
+                                else onOpen(image)
+                            },
+                            onLongClick = null,
+                        )
+                ) {
                     MediaThumbnail(
                         image = image,
                         modifier = Modifier.fillMaxSize().graphicsLayer {
-                            val selectedScale = if (selected) .91f else 1f
-                            scaleX = selectedScale; scaleY = selectedScale
+                            scaleX = animatedSelectScale
+                            scaleY = animatedSelectScale
                         },
                         targetSizePx = targetThumbnailPx,
                         showVideoDuration = showVideoDuration,
@@ -3675,6 +3681,8 @@ private fun PhotoViewer(
     images: List<MediaImage>,
     initialPage: Int,
     favorites: Set<Long>,
+    sourceBoundsProvider: (Long) -> androidx.compose.ui.geometry.Rect? = { null },
+    sourceCornerRadius: androidx.compose.ui.unit.Dp = 12.dp,
     autoPlay: Boolean = true,
     loop: Boolean = true,
     videoDoubleTapToZoom: Boolean = false,
@@ -3790,18 +3798,56 @@ private fun PhotoViewer(
 
     val dismissOffsetY = remember { Animatable(0f) }
     var isDismissing by remember { mutableStateOf(false) }
-    var viewerHeightPx by remember { mutableFloatStateOf(context.resources.displayMetrics.heightPixels.toFloat()) }
+    val systemAnimDisabled = remember(context) { com.nicemensclub.hypergallery.ui.HyperMotion.isSystemAnimationDisabled(context) }
+    val openProgress = remember { Animatable(if (systemAnimDisabled) 1f else 0f) }
+    val closeProgress = remember { Animatable(0f) }
+    var dismissStartOffsetY by remember { mutableFloatStateOf(0f) }
+    var dismissStartScale by remember { mutableFloatStateOf(1f) }
+    var dismissTargetBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val initialSourceBounds = remember(images, initialPage) {
+        images.getOrNull(initialPage)?.let { sourceBoundsProvider(it.id) }
+    }
+    var viewerWidthPx by remember { mutableFloatStateOf(context.resources.displayMetrics.widthPixels.toFloat().coerceAtLeast(1f)) }
+    var viewerHeightPx by remember { mutableFloatStateOf(context.resources.displayMetrics.heightPixels.toFloat().coerceAtLeast(1f)) }
     val dismissThresholdPx = remember(context) { 120f * context.resources.displayMetrics.density }
     val flingThresholdPx = remember(context) { 30f * context.resources.displayMetrics.density }
+
+    LaunchedEffect(Unit) {
+        if (!systemAnimDisabled && openProgress.value < 1f) {
+            openProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = com.nicemensclub.hypergallery.ui.HyperMotion.DurationContainerOpen,
+                    easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing,
+                ),
+            )
+        }
+    }
 
     fun triggerAnimatedDismiss(velocity: Float = 0f) {
         if (isDismissing) return
         isDismissing = true
         videoEngine.player.pause()
+        if (systemAnimDisabled) {
+            handleClose()
+            return
+        }
+        dismissStartOffsetY = dismissOffsetY.value
+        val currentDragProgress = (dismissOffsetY.value / 380f).coerceIn(0f, 1f)
+        dismissStartScale = 1f - (currentDragProgress * 0.16f)
+        dismissTargetBounds = sourceBoundsProvider(current.id)
+        val durationMs = if (dismissTargetBounds != null) {
+            com.nicemensclub.hypergallery.ui.HyperMotion.DurationContainerClose
+        } else {
+            com.nicemensclub.hypergallery.ui.HyperMotion.DurationContainerFallbackClose
+        }
         coroutineScope.launch {
-            dismissOffsetY.animateTo(
-                targetValue = viewerHeightPx,
-                animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
+            closeProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = durationMs,
+                    easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing,
+                ),
             )
             handleClose()
         }
@@ -3831,15 +3877,82 @@ private fun PhotoViewer(
         }
     }
 
-    val dismissProgress = (dismissOffsetY.value / 350f).coerceIn(0f, 1f)
-    val contentScale = 1f - (dismissProgress * 0.12f)
-    val bgAlpha = (1f - dismissProgress).coerceIn(0f, 1f)
-    val controlsDismissAlpha = (1f - (dismissOffsetY.value / 100f)).coerceIn(0f, 1f)
+    val dismissProgress = (dismissOffsetY.value / 380f).coerceIn(0f, 1f)
+    val openT = openProgress.value.coerceIn(0f, 1f)
+    val closeT = closeProgress.value.coerceIn(0f, 1f)
+    val isContainerTransitioning = openT < 0.99f || isDismissing
+
+    val screenCenterX = viewerWidthPx / 2f
+    val screenCenterY = viewerHeightPx / 2f
+
+    var transformTx = 0f
+    var transformTy = dismissOffsetY.value
+    var transformScaleX = 1f - (dismissProgress * 0.16f)
+    var transformScaleY = transformScaleX
+    var transformAlpha = 1f
+    var transformCornerDp = (sourceCornerRadius.value * dismissProgress).dp
+
+    if (isDismissing) {
+        val target = dismissTargetBounds
+        if (target != null && viewerWidthPx > 1f && viewerHeightPx > 1f) {
+            val endScale = maxOf(target.width / viewerWidthPx, target.height / viewerHeightPx).coerceIn(0.12f, 1f)
+            val endTx = target.center.x - screenCenterX
+            val endTy = target.center.y - screenCenterY
+            transformTx = endTx * closeT
+            transformTy = dismissStartOffsetY + (endTy - dismissStartOffsetY) * closeT
+            val s = dismissStartScale + (endScale - dismissStartScale) * closeT
+            transformScaleX = s
+            transformScaleY = s
+            transformCornerDp = (sourceCornerRadius.value * closeT).dp
+            transformAlpha = if (closeT > 0.82f) ((1f - closeT) / 0.18f).coerceIn(0f, 1f) else 1f
+        } else {
+            val s = dismissStartScale + (0.84f - dismissStartScale) * closeT
+            transformScaleX = s
+            transformScaleY = s
+            transformTy = dismissStartOffsetY + (48f * closeT)
+            transformAlpha = (1f - closeT).coerceIn(0f, 1f)
+            transformCornerDp = (sourceCornerRadius.value * closeT).dp
+        }
+    } else if (openT < 1f) {
+        val src = initialSourceBounds
+        if (src != null && viewerWidthPx > 1f && viewerHeightPx > 1f) {
+            val startScale = maxOf(src.width / viewerWidthPx, src.height / viewerHeightPx).coerceIn(0.12f, 1f)
+            val startTx = src.center.x - screenCenterX
+            val startTy = src.center.y - screenCenterY
+            transformTx = startTx * (1f - openT)
+            transformTy = startTy * (1f - openT)
+            val s = startScale + (1f - startScale) * openT
+            transformScaleX = s
+            transformScaleY = s
+            transformCornerDp = (sourceCornerRadius.value * (1f - openT)).dp
+            transformAlpha = (openT * 2.5f).coerceIn(0f, 1f)
+        } else {
+            val s = 0.90f + 0.10f * openT
+            transformScaleX = s
+            transformScaleY = s
+            transformAlpha = openT
+            transformCornerDp = (sourceCornerRadius.value * (1f - openT)).dp
+        }
+    }
+
+    val bgAlpha = when {
+        isDismissing -> ((1f - dismissProgress) * (1f - closeT)).coerceIn(0f, 1f)
+        openT < 1f -> openT
+        else -> (1f - dismissProgress).coerceIn(0f, 1f)
+    }
+    val controlsDismissAlpha = when {
+        isDismissing -> 0f
+        openT < 1f -> ((openT - 0.35f) / 0.65f).coerceIn(0f, 1f)
+        else -> (1f - (dismissOffsetY.value / 100f)).coerceIn(0f, 1f)
+    }
 
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .onSizeChanged { if (it.height > 0) viewerHeightPx = it.height.toFloat() },
+            .onSizeChanged {
+                if (it.width > 0) viewerWidthPx = it.width.toFloat()
+                if (it.height > 0) viewerHeightPx = it.height.toFloat()
+            },
         color = Color(0xFF080808).copy(alpha = bgAlpha)
     ) {
       Box(Modifier.fillMaxSize()) {
@@ -3847,15 +3960,21 @@ private fun PhotoViewer(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    translationY = dismissOffsetY.value
-                    scaleX = contentScale
-                    scaleY = contentScale
+                    translationX = transformTx
+                    translationY = transformTy
+                    scaleX = transformScaleX
+                    scaleY = transformScaleY
+                    alpha = transformAlpha
+                    if (transformCornerDp.value > 0.5f) {
+                        shape = RoundedCornerShape(transformCornerDp)
+                        clip = true
+                    }
                 }
         ) {
           HorizontalPager(
             state = pagerState,
             beyondViewportPageCount = 1,
-            userScrollEnabled = zoomedImageId != current.id && !isDismissing,
+            userScrollEnabled = zoomedImageId != current.id && !isDismissing && openT >= 0.98f,
             pageSpacing = 16.dp,
           ) { page ->
             val media = images[page]
@@ -3865,6 +3984,7 @@ private fun PhotoViewer(
                     engine = videoEngine,
                     active = page == pagerState.currentPage,
                     controlsVisible = controlsVisible,
+                    isTransitioning = isContainerTransitioning,
                     autoPlay = autoPlay,
                     loop = loop,
                     doubleTapToZoom = videoDoubleTapToZoom,

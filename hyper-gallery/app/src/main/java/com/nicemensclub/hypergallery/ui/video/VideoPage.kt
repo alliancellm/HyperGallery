@@ -107,6 +107,7 @@ fun VideoPage(
     engine: VideoEngine,
     active: Boolean,
     controlsVisible: Boolean,
+    isTransitioning: Boolean = false,
     autoPlay: Boolean = true,
     loop: Boolean = true,
     doubleTapToZoom: Boolean = false,
@@ -439,15 +440,24 @@ fun VideoPage(
                     modifier = Modifier.fillMaxSize()
                 )
             }
-            if (!active || !isFirstFrameRendered) {
+            AnimatedVisibility(
+                visible = !active || !isFirstFrameRendered || isTransitioning,
+                enter = fadeIn(tween(100)),
+                exit = fadeOut(
+                    tween(
+                        durationMillis = com.nicemensclub.hypergallery.ui.HyperMotion.DurationMicro,
+                        easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing,
+                    )
+                ),
+            ) {
                 AsyncImage(
                     model = ImageRequest.Builder(context)
                         .data(media.uri)
-                        .crossfade(true)
+                        .crossfade(false)
                         .build(),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().background(Color.Black)
+                    modifier = Modifier.fillMaxSize().background(Color.Black),
                 )
             }
         }
