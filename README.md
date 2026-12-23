@@ -32,14 +32,16 @@ HyperGallery is a fast, private, offline-first Android gallery application built
 
 ```text
 hypergallery/
-├── hyper-gallery/          # Android application (Kotlin / Jetpack Compose)
-│   └── app/
-│       └── src/main/
-│           ├── java/com/nicemensclub/hypergallery/
-│           │   ├── data/       # MediaStore, Album, Trash, Vault, DuplicateDetector, Preferences
-│           │   ├── decoder/    # AVIF Coil decoder
-│           │   └── ui/         # Compose screens, theme, chrome, editor, video player
-│           └── res/            # Layouts, drawables, widget resources, localized strings
+├── app/
+│   └── src/main/
+│       ├── java/com/nicemensclub/hypergallery/
+│       │   ├── data/       # MediaStore, Album, Trash, Vault, DuplicateDetector, Preferences
+│       │   ├── decoder/    # AVIF Coil decoder
+│       │   └── ui/         # Compose screens, theme, chrome, motion, editor, video player
+│       └── res/            # Layouts, drawables, widget resources, localized strings
+├── gradle/                 # Gradle wrapper
+├── build.gradle.kts
+├── settings.gradle.kts
 ├── LICENSE                 # GNU General Public License v3.0
 └── README.md
 ```
@@ -49,7 +51,6 @@ hypergallery/
 ## Build
 
 ```bash
-cd hyper-gallery
 ./gradlew :app:assembleDebug
 ```
 

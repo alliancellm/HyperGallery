@@ -1,46 +1,50 @@
-# ====================================================================
-# HyperGallery - Proje Git İhmal Listesi
-# ====================================================================
-
-# --- 1. Backend & Güvenlik ---
-# Hassas veritabanı şifrelerini içeren yerel konfigürasyon
-api/config/config.local.php
-
-# Kullanıcıların yüklediği fotoğrafları Git'e yedekleme (Hafızayı şişirmesin)
-api/uploads/*
-# Klasör yapısının Git'te kalması için .gitkeep dosyasını hariç tutuyoruz
-!api/uploads/.gitkeep
-
-
-# --- 2. Python (Bundler scripti için) ---
-__pycache__/
-*.py[cod]
-*$py.class
-# Modellerle paylaşmak için ürettiğin birleşik text dosyası
-project_context.txt
-
-
-# --- 3. Android Studio & Gradle (Gelecek Android Projesi İçin) ---
-.gradle/
-/local.properties
-/.idea/workspace.xml
-/.idea/caches/
-/.idea/libraries/
-/.idea/modules.xml
-/build/
+# Built artifacts
+bin/
+gen/
+out/
+build/
 app/build/
+
+# Gradle files
+.gradle/
+.kotlin/
+.navigation/
+
+# Local configuration & keys
+local.properties
+.signing/
+*.jks
+*.keystore
+
+# Log files
+*.log
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+
+# Device / Emulator / Test debug files
 *.apk
-*.bundle
-captures/
-.externalNativeBuild/
-.cxx/
+*.ap_
+*.dex
+Hyper_widget_*.png
 
-
-# --- 4. İşletim Sistemi Kalıntıları ---
+# OS generated files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 
+# Agent & AI instructions
+AGENTS.md
+Agents.md
+agents.md
 
-bundler.py
-
-.gitignore
