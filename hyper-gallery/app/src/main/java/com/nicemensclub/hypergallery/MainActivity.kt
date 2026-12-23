@@ -1595,10 +1595,12 @@ private fun GalleryScaffold(
             if (current == index) {
                 if (index == 1) selectedAlbumId = null
                 if (index == 3) librarySection = null
-            } else if (kotlin.math.abs(current - index) > 1) {
-                tabPagerState.scrollToPage(index)
             } else {
-                tabPagerState.animateScrollToPage(index, animationSpec = tween(220, easing = FastOutSlowInEasing))
+                val duration = if (kotlin.math.abs(current - index) > 1) 340 else 280
+                tabPagerState.animateScrollToPage(
+                    page = index,
+                    animationSpec = tween(duration, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing),
+                )
             }
         }
     }
@@ -1611,7 +1613,17 @@ private fun GalleryScaffold(
           if (!(destination == 3 && librarySection == "folder_view")) {
             TopAppBar(
                 title = {
-                    if (isFileSearching) {
+                    AnimatedContent(
+                        targetState = isFileSearching,
+                        transitionSpec = {
+                            (fadeIn(tween(200, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+                                slideInVertically(tween(220, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) { -it / 4 }) togetherWith
+                                (fadeOut(tween(150, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+                                    slideOutVertically(tween(150)) { -it / 4 })
+                        },
+                        label = "topbar_search_toggle",
+                    ) { searching ->
+                    if (searching) {
                         OutlinedTextField(
                             value = fileSearchQuery,
                             onValueChange = { fileSearchQuery = it },
@@ -1655,7 +1667,11 @@ private fun GalleryScaffold(
                                 else -> photoTabLabel
                             }
                         if (selectedIds.isNotEmpty()) {
-                            AnimatedContent(count, label = "selection count") { text ->
+                            AnimatedContent(
+                                targetState = count,
+                                transitionSpec = { com.nicemensclub.hypergallery.ui.HyperMotion.gentleCrossfade() },
+                                label = "selection count",
+                            ) { text ->
                                 Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         } else {
@@ -1666,19 +1682,26 @@ private fun GalleryScaffold(
                                 destination == 2 -> stringResource(R.string.library_total_items, displayedFavoritePhotos.size)
                                 else -> null
                             }
-                            Column {
-                                Text(count, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                if (headerSubtitle != null) {
-                                    Text(
-                                        text = headerSubtitle,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
+                            AnimatedContent(
+                                targetState = Pair(count, headerSubtitle),
+                                transitionSpec = { com.nicemensclub.hypergallery.ui.HyperMotion.gentleCrossfade() },
+                                label = "topbar_title_transition",
+                            ) { (titleText, subText) ->
+                                Column {
+                                    Text(titleText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    if (subText != null) {
+                                        Text(
+                                            text = subText,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                 }
                             }
                         }
+                    }
                     }
                 },
                 navigationIcon = {
@@ -1914,25 +1937,43 @@ private fun GalleryScaffold(
           }
         },
             bottomBar = {
-                if (!isLandscape && selectedIds.isEmpty()) {
-                    when (settings.navigationBarStyle) {
-                        com.nicemensclub.hypergallery.data.NavigationBarStyle.FLOATING -> {
-                            com.nicemensclub.hypergallery.ui.HyperFloatingBottomBar(
-                                labels = labels,
-                                icons = icons,
-                                selectedIndex = destination,
-                                isAmoled = isAmoled,
-                                onSelect = handleTabSelected,
-                            )
-                        }
-                        com.nicemensclub.hypergallery.data.NavigationBarStyle.DOCKED -> {
-                            com.nicemensclub.hypergallery.ui.HyperDockedBottomBar(
-                                labels = labels,
-                                icons = icons,
-                                selectedIndex = destination,
-                                isAmoled = isAmoled,
-                                onSelect = handleTabSelected,
-                            )
+                AnimatedVisibility(
+                    visible = !isLandscape && selectedIds.isEmpty(),
+                    enter = fadeIn(tween(220, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+                        slideInVertically(
+                            animationSpec = spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow),
+                            initialOffsetY = { it },
+                        ),
+                    exit = fadeOut(tween(160, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+                        slideOutVertically(
+                            animationSpec = tween(180, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing),
+                            targetOffsetY = { it },
+                        ),
+                ) {
+                    AnimatedContent(
+                        targetState = settings.navigationBarStyle,
+                        transitionSpec = { com.nicemensclub.hypergallery.ui.HyperMotion.gentleCrossfade() },
+                        label = "nav_bar_style_transition",
+                    ) { style ->
+                        when (style) {
+                            com.nicemensclub.hypergallery.data.NavigationBarStyle.FLOATING -> {
+                                com.nicemensclub.hypergallery.ui.HyperFloatingBottomBar(
+                                    labels = labels,
+                                    icons = icons,
+                                    selectedIndex = destination,
+                                    isAmoled = isAmoled,
+                                    onSelect = handleTabSelected,
+                                )
+                            }
+                            com.nicemensclub.hypergallery.data.NavigationBarStyle.DOCKED -> {
+                                com.nicemensclub.hypergallery.ui.HyperDockedBottomBar(
+                                    labels = labels,
+                                    icons = icons,
+                                    selectedIndex = destination,
+                                    isAmoled = isAmoled,
+                                    onSelect = handleTabSelected,
+                                )
+                            }
                         }
                     }
                 }
@@ -1976,7 +2017,13 @@ private fun GalleryScaffold(
                 }
               ) {
                 Column(Modifier.fillMaxSize()) {
-                  if (images.isNotEmpty() && !isFileSearching) {
+                  AnimatedVisibility(
+                    visible = images.isNotEmpty() && !isFileSearching,
+                    enter = fadeIn(tween(200, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+                        androidx.compose.animation.expandVertically(tween(220, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)),
+                    exit = fadeOut(tween(150)) +
+                        androidx.compose.animation.shrinkVertically(tween(180, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)),
+                  ) {
                     com.nicemensclub.hypergallery.ui.TimelineFilterBar(
                       selected = quickFilter,
                       availableFilters = availableQuickFilters,
@@ -1993,32 +2040,38 @@ private fun GalleryScaffold(
                       bottom = padding.calculateBottomPadding(),
                     )
                   } else padding
-                  if (displayedPhotos.isNotEmpty()) PhotoGrid(
-                    displayedPhotos, gridPadding, photoGridState, cellSize = photoCellSize, onCellSizeChange = onCellSizeChange,
-                    showTimeline = settings.showTimelineHeaders && fileSearchQuery.isBlank(),
-                    timelineDateFormat = settings.timelineDateFormat,
-                    customTimelineDateFormat = settings.customTimelineDateFormat,
-                    useRelativeDates = settings.useRelativeDates,
-                    showDayOfWeek = settings.showDayOfWeek,
-                    abbreviateDayOfWeek = settings.abbreviateDayOfWeek,
-                    smartYearHiding = settings.smartYearHiding,
-                    cornerStyle = settings.cornerStyle,
-                    gridSpacing = settings.gridSpacing,
-                    showVideoDuration = settings.showVideoDurationBadge,
-                    showFormatBadge = settings.showMediaFormatBadge,
-                    selectedIds = selectedIds,
-                    onToggleSelection = if (onPick == null) ::toggleSelection else null,
-                    onSetSelection = if (onPick == null) ::setSelection else null,
-                    onSetDateSelection = if (onPick == null) ::setDateSelection else null,
-                  ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { viewerImages = displayedPhotos; selectedId = it.id } }
-                  else if (fileSearchQuery.isNotBlank()) EmptyState(stringResource(R.string.empty_search_files, fileSearchQuery), gridPadding)
-                  else if (quickFilter != com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL) EmptyState(
-                    message = stringResource(R.string.empty_filtered_media),
-                    padding = gridPadding,
-                    actionLabel = stringResource(R.string.action_reset_filter),
-                    onAction = { quickFilter = com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL },
-                  )
-                  else EmptyState(stringResource(R.string.empty_photos), gridPadding)
+                  AnimatedContent(
+                    targetState = Triple(quickFilter, displayedPhotos.isEmpty(), fileSearchQuery.isNotBlank()),
+                    transitionSpec = { com.nicemensclub.hypergallery.ui.HyperMotion.gentleCrossfade() },
+                    label = "photos_filter_transition",
+                  ) { (activeFilter, isEmpty, hasQuery) ->
+                    if (!isEmpty) PhotoGrid(
+                      displayedPhotos, gridPadding, photoGridState, cellSize = photoCellSize, onCellSizeChange = onCellSizeChange,
+                      showTimeline = settings.showTimelineHeaders && !hasQuery,
+                      timelineDateFormat = settings.timelineDateFormat,
+                      customTimelineDateFormat = settings.customTimelineDateFormat,
+                      useRelativeDates = settings.useRelativeDates,
+                      showDayOfWeek = settings.showDayOfWeek,
+                      abbreviateDayOfWeek = settings.abbreviateDayOfWeek,
+                      smartYearHiding = settings.smartYearHiding,
+                      cornerStyle = settings.cornerStyle,
+                      gridSpacing = settings.gridSpacing,
+                      showVideoDuration = settings.showVideoDurationBadge,
+                      showFormatBadge = settings.showMediaFormatBadge,
+                      selectedIds = selectedIds,
+                      onToggleSelection = if (onPick == null) ::toggleSelection else null,
+                      onSetSelection = if (onPick == null) ::setSelection else null,
+                      onSetDateSelection = if (onPick == null) ::setDateSelection else null,
+                    ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { viewerImages = displayedPhotos; selectedId = it.id } }
+                    else if (hasQuery) EmptyState(stringResource(R.string.empty_search_files, fileSearchQuery), gridPadding)
+                    else if (activeFilter != com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL) EmptyState(
+                      message = stringResource(R.string.empty_filtered_media),
+                      padding = gridPadding,
+                      actionLabel = stringResource(R.string.action_reset_filter),
+                      onAction = { quickFilter = com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL },
+                    )
+                    else EmptyState(stringResource(R.string.empty_photos), gridPadding)
+                  }
                 }
               }
             }
@@ -2036,7 +2089,12 @@ private fun GalleryScaffold(
                   )
                 }
               ) {
-              if (selectedAlbum != null) {
+              AnimatedContent(
+                targetState = selectedAlbum != null,
+                transitionSpec = { com.nicemensclub.hypergallery.ui.HyperMotion.drillTransition(isForward = targetState) },
+                label = "albums_drill_transition",
+              ) { inAlbum ->
+              if (inAlbum && selectedAlbum != null) {
                 if (displayedAlbumPhotos.isNotEmpty()) PhotoGrid(
                   displayedAlbumPhotos, padding, albumPhotoGridState, cellSize = photoCellSize, onCellSizeChange = onCellSizeChange,
                   showTimeline = settings.showTimelineHeaders && fileSearchQuery.isBlank(),
@@ -2083,11 +2141,17 @@ private fun GalleryScaffold(
                     }
                 },
               ) { selectedAlbumId = it.id }
+              }
             }
           }
             else -> {
                 if (page == 3) {
-                    when (librarySection) {
+                    AnimatedContent(
+                        targetState = librarySection,
+                        transitionSpec = { com.nicemensclub.hypergallery.ui.HyperMotion.drillTransition(isForward = targetState != null) },
+                        label = "library_section_transition",
+                    ) { activeSection ->
+                    when (activeSection) {
                         "trash" -> if (trashed.isEmpty()) EmptyState(stringResource(R.string.empty_trash), padding) else PhotoGrid(
                             images = trashed,
                             padding = padding,
@@ -2482,6 +2546,7 @@ private fun GalleryScaffold(
                                 librarySection = it
                             }
                         }
+                    }
                     }
                     return@HorizontalPager
                 }
@@ -2975,14 +3040,16 @@ private fun GalleryScaffold(
 
         AnimatedVisibility(
             visible = activeOverlayScreen == "settings",
-            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(220)) + slideInVertically(
-                initialOffsetY = { it / 10 },
-                animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-            ),
-            exit = fadeOut(animationSpec = androidx.compose.animation.core.tween(180)) + androidx.compose.animation.slideOutVertically(
-                targetOffsetY = { it / 10 },
-                animationSpec = androidx.compose.animation.core.tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-            )
+            enter = fadeIn(tween(240, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+                slideInHorizontally(
+                    initialOffsetX = { it / 5 },
+                    animationSpec = tween(260, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing),
+                ),
+            exit = fadeOut(tween(180, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+                slideOutHorizontally(
+                    targetOffsetX = { it / 5 },
+                    animationSpec = tween(200, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing),
+                ),
         ) {
             BackHandler(enabled = true) { activeOverlayScreen = null }
             SettingsScreen(
@@ -2998,14 +3065,16 @@ private fun GalleryScaffold(
 
         AnimatedVisibility(
             visible = activeOverlayScreen == "about",
-            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(220)) + slideInVertically(
-                initialOffsetY = { it / 10 },
-                animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-            ),
-            exit = fadeOut(animationSpec = androidx.compose.animation.core.tween(180)) + androidx.compose.animation.slideOutVertically(
-                targetOffsetY = { it / 10 },
-                animationSpec = androidx.compose.animation.core.tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-            )
+            enter = fadeIn(tween(240, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+                slideInHorizontally(
+                    initialOffsetX = { it / 5 },
+                    animationSpec = tween(260, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing),
+                ),
+            exit = fadeOut(tween(180, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing)) +
+                slideOutHorizontally(
+                    targetOffsetX = { it / 5 },
+                    animationSpec = tween(200, easing = com.nicemensclub.hypergallery.ui.HyperMotion.EmphasizedEasing),
+                ),
         ) {
             BackHandler(enabled = true) { activeOverlayScreen = "settings" }
             AboutScreen(
