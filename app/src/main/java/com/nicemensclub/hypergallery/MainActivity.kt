@@ -1457,6 +1457,31 @@ private fun GalleryScaffold(
         }
     }
     var activeOverlayScreen by remember { mutableStateOf<String?>(null) }
+    var availableUpdate by remember { mutableStateOf<com.nicemensclub.hypergallery.data.AppUpdateInfo?>(null) }
+    var isCheckingUpdates by remember { mutableStateOf(false) }
+
+    LaunchedEffect(settings.autoCheckUpdates) {
+        if (settings.autoCheckUpdates && availableUpdate == null) {
+            val found = com.nicemensclub.hypergallery.data.AppUpdater.checkForUpdate(BuildConfig.VERSION_NAME)
+            if (found != null) {
+                availableUpdate = found
+            }
+        }
+    }
+
+    fun checkForUpdatesManually() {
+        if (isCheckingUpdates) return
+        isCheckingUpdates = true
+        tabScope.launch {
+            val found = com.nicemensclub.hypergallery.data.AppUpdater.checkForUpdate(BuildConfig.VERSION_NAME)
+            isCheckingUpdates = false
+            if (found != null) {
+                availableUpdate = found
+            } else {
+                Toast.makeText(context, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     var fileSearchQuery by remember { mutableStateOf("") }
     var isFileSearching by remember { mutableStateOf(false) }
     var quickFilter by remember { mutableStateOf(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL) }
@@ -3054,6 +3079,8 @@ private fun GalleryScaffold(
                 onRemoveExcludedFolder = onRemoveExcludedFolder,
                 onOpenAbout = { activeOverlayScreen = "about" },
                 onRescanMedia = onRescanMedia,
+                onCheckForUpdates = ::checkForUpdatesManually,
+                isCheckingUpdates = isCheckingUpdates,
                 onBack = { activeOverlayScreen = null }
             )
         }
@@ -3074,6 +3101,13 @@ private fun GalleryScaffold(
             BackHandler(enabled = true) { activeOverlayScreen = "settings" }
             AboutScreen(
                 onBack = { activeOverlayScreen = "settings" }
+            )
+        }
+
+        availableUpdate?.let { update ->
+            com.nicemensclub.hypergallery.ui.UpdateDialog(
+                update = update,
+                onDismiss = { availableUpdate = null },
             )
         }
     }

@@ -15,6 +15,7 @@ HyperGallery is a fast, private, offline-first Android gallery application built
 * **Albums & Folder Browser:** Custom album sorting, pinned albums, custom covers, excluded folders, and direct storage folder browsing.
 * **Local Archive & Tools Hub:** At-a-glance storage and media breakdown with quick access to **Locked Vault** (PIN / biometric), **Trash**, **Duplicate Detector**, and **Memories** (with home screen widget and notifications).
 * **Built-in Photo & EXIF Editor:** Crop, adjust, and edit image metadata directly on-device without uploading anything to the cloud.
+* **In-App Self-Updater:** Automatically checks GitHub Releases on launch, downloads the signed APK with live progress, requests install permission if needed, and launches the Android installer.
 * **Rich Media Support:** Smooth Media3 (ExoPlayer) video playback, GIF and AVIF decoding, zoom/rotate gestures, filmstrip scrubbing, and technical format/resolution badges.
 
 ---
@@ -24,7 +25,7 @@ HyperGallery is a fast, private, offline-first Android gallery application built
 * **Platform:** Android (`minSdk 26`, `compileSdk 35`, `targetSdk 35`)
 * **Language & UI:** Kotlin, Jetpack Compose, Material 3
 * **Media & Storage:** Android MediaStore, Scoped Storage, Coil 3 (Compose + GIF), Media3 ExoPlayer, AndroidX ExifInterface, libavif (`org.aomedia.avif.android`)
-* **Privacy:** 100% offline — no `INTERNET` permission, no tracking, no backend dependencies.
+* **Privacy:** All media stays 100% local on-device — network access is used solely for optional GitHub Releases update checks and APK downloads.
 
 ---
 

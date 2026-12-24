@@ -507,4 +507,20 @@
     <string name="settings_nav_bar_floating">Yüzen</string>
     <string name="settings_nav_bar_docked">Düz</string>
     <string name="about_contributor_label">Arayüz ve Tasarım Katkıcısı</string>
+    <string name="settings_section_updates">Güncellemeler</string>
+    <string name="settings_auto_update_title">Açılışta güncellemeleri denetle</string>
+    <string name="settings_auto_update_desc">Uygulama açıldığında GitHub Releases üzerinden yeni HyperGallery sürümü olup olmadığını otomatik kontrol et</string>
+    <string name="settings_check_updates_now">Güncellemeleri denetle</string>
+    <string name="settings_checking_updates">Güncellemeler denetleniyor…</string>
+    <string name="update_up_to_date">Zaten en güncel sürümü kullanıyorsunuz</string>
+    <string name="update_available_title">Yeni Güncelleme (%1$s)</string>
+    <string name="update_permission_desc">Güncellemeyi doğrudan kurabilmek için Android ayarlarından HyperGallery\'ye bu kaynaktan uygulama yükleme izni verin.</string>
+    <string name="update_downloading">Güncelleme indiriliyor… %%%1$d</string>
+    <string name="update_ready_desc">Güncelleme indirildi. Kurulumu tamamlamak için APK\'yı Kur butonuna dokunun.</string>
+    <string name="update_download_failed">Güncelleme indirilemedi. Lütfen tekrar deneyin.</string>
+    <string name="update_action_now">Şimdi Güncelle</string>
+    <string name="update_action_retry">Tekrar Dene</string>
+    <string name="update_action_allow_install">Kurulum İzni Ver</string>
+    <string name="update_action_install">APK\'yı Kur</string>
+    <string name="update_action_later">Sonra</string>
 </resources>

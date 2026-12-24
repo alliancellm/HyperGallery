@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.ViewDay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -129,6 +130,8 @@ fun SettingsScreen(
     onRemoveExcludedFolder: (String) -> Unit = {},
     onOpenAbout: () -> Unit = {},
     onRescanMedia: () -> Unit = {},
+    onCheckForUpdates: () -> Unit = {},
+    isCheckingUpdates: Boolean = false,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -1339,6 +1342,43 @@ fun SettingsScreen(
                         Icon(Icons.Outlined.RestartAlt, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.settings_reset_all))
+                    }
+                }
+            }
+        }
+
+        // Section 6.5: App Updates
+        item {
+            SettingsSectionHeader(Icons.Outlined.SystemUpdate, stringResource(R.string.settings_section_updates))
+        }
+
+        item {
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_auto_update_title),
+                        subtitle = stringResource(R.string.settings_auto_update_desc),
+                        checked = settings.autoCheckUpdates,
+                        onCheckedChange = { preferences.setAutoCheckUpdates(it) }
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                    OutlinedButton(
+                        onClick = onCheckForUpdates,
+                        enabled = !isCheckingUpdates,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Outlined.SystemUpdate, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(
+                                if (isCheckingUpdates) R.string.settings_checking_updates
+                                else R.string.settings_check_updates_now
+                            )
+                        )
                     }
                 }
             }

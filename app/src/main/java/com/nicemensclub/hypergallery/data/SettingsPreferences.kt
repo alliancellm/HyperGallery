@@ -123,6 +123,7 @@ data class SettingsState(
     val memoriesNotificationHour: Int = 10,
     val memoriesNotificationMinute: Int = 0,
     val dismissedMemoriesTip: Boolean = false,
+    val autoCheckUpdates: Boolean = true,
 ) {
     val hasPin: Boolean get() = appLockPinHash.isNotEmpty()
 }
@@ -179,6 +180,7 @@ class SettingsPreferences(context: Context) {
     fun setMemoriesNotificationEnabled(enabled: Boolean) = update { copy(memoriesNotificationEnabled = enabled) }
     fun setMemoriesNotificationTime(hour: Int, minute: Int) = update { copy(memoriesNotificationHour = hour, memoriesNotificationMinute = minute) }
     fun setDismissedMemoriesTip(dismissed: Boolean) = update { copy(dismissedMemoriesTip = dismissed) }
+    fun setAutoCheckUpdates(enabled: Boolean) = update { copy(autoCheckUpdates = enabled) }
 
     fun setPin(pin: String) {
         val salt = java.util.UUID.randomUUID().toString()
@@ -277,6 +279,7 @@ class SettingsPreferences(context: Context) {
             memoriesNotificationHour = prefs.getInt("memories_notification_hour", 10),
             memoriesNotificationMinute = prefs.getInt("memories_notification_minute", 0),
             dismissedMemoriesTip = prefs.getBoolean("dismissed_memories_tip", false),
+            autoCheckUpdates = prefs.getBoolean("auto_check_updates", true),
         )
     }
 
@@ -324,6 +327,7 @@ class SettingsPreferences(context: Context) {
             .putInt("memories_notification_hour", state.memoriesNotificationHour)
             .putInt("memories_notification_minute", state.memoriesNotificationMinute)
             .putBoolean("dismissed_memories_tip", state.dismissedMemoriesTip)
+            .putBoolean("auto_check_updates", state.autoCheckUpdates)
             .apply()
     }
 }

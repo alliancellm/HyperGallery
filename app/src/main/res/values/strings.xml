@@ -673,4 +673,20 @@
     <string name="settings_nav_bar_floating">Floating</string>
     <string name="settings_nav_bar_docked">Flat</string>
     <string name="about_contributor_label">UI &amp; Design Contributor</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_auto_update_title">Check for updates on launch</string>
+    <string name="settings_auto_update_desc">Automatically check GitHub Releases for new HyperGallery versions when opening the app</string>
+    <string name="settings_check_updates_now">Check for updates</string>
+    <string name="settings_checking_updates">Checking for updates…</string>
+    <string name="update_up_to_date">You are already on the latest version</string>
+    <string name="update_available_title">Update Available (%1$s)</string>
+    <string name="update_permission_desc">To install updates directly, allow HyperGallery to install apps from this source in Android settings.</string>
+    <string name="update_downloading">Downloading update… %1$d%%</string>
+    <string name="update_ready_desc">Update downloaded. Tap Install to complete the update.</string>
+    <string name="update_download_failed">Failed to download update. Please try again.</string>
+    <string name="update_action_now">Update Now</string>
+    <string name="update_action_retry">Retry</string>
+    <string name="update_action_allow_install">Allow Install</string>
+    <string name="update_action_install">Install APK</string>
+    <string name="update_action_later">Later</string>
 </resources>
