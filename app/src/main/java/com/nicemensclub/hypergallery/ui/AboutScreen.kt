@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -181,6 +182,17 @@ fun AboutScreen(
                             title = stringResource(R.string.about_developer_label),
                             subtitle = stringResource(R.string.about_developer_name),
                         ) { openUrl("https://nicemensclub.com") }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                        )
+
+                        AboutLinkRow(
+                            icon = Icons.Outlined.Palette,
+                            title = stringResource(R.string.about_contributor_label),
+                            subtitle = "Mehmet (@SIRIUS-B1T3)",
+                        ) { openUrl("https://github.com/SIRIUS-B1T3") }
 
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),

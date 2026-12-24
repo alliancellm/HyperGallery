@@ -506,4 +506,5 @@
     <string name="settings_nav_bar_style_title">Alt Gezinme Çubuğu Stili</string>
     <string name="settings_nav_bar_floating">Yüzen</string>
     <string name="settings_nav_bar_docked">Düz</string>
+    <string name="about_contributor_label">Arayüz ve Tasarım Katkıcısı</string>
 </resources>
