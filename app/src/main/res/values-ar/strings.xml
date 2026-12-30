@@ -447,19 +447,7 @@
     <string name="about_source_url">github.com/alliancellm/HyperGallery</string>
     <string name="about_license_label">الترخيص</string>
     <string name="about_license_name">GPL-3.0 License (Open Source)</string>
-    <string name="about_general_info">معلومات عامة</string>
-    <string name="about_arch_title">الهيكلية البرمجية</string>
-    <string name="about_arch_desc">معرض محلي يعمل دون إنترنت بنسبة 100% وبدون أي أذونات شبكة إطلاقاً</string>
-    <string name="about_ui_title">واجهة المستخدم والسمات</string>
-    <string name="about_ui_desc">مبني بـ Jetpack Compose وMaterial 3، مع دعم ألوان Material You والأسود النقي لـ AMOLED</string>
-    <string name="about_img_engine_title">محرك معالجة الصور</string>
-    <string name="about_img_engine_desc">محرك Coil 3 المُسرّع عتادياً مع دعم أخذ العينات الفرعية والتخزين المؤقت للصور</string>
-    <string name="about_vid_engine_title">محرك تشغيل الفيديو</string>
-    <string name="about_vid_engine_desc">مشغل Media3 ExoPlayer مع تقديم وترجيع بالإيماءات وتشغيل تلقائي وتدوير بحساس الحركة</string>
-    <string name="about_features_title">المميزات</string>
-    <string name="about_features_desc">تكبير الشبكة باللمس، محرر بيانات Exif، سلة محذوفات، خزنة مقفلة، وفاحص الصور المكررة</string>
-
-    <!-- Notifications & Widgets -->
+<!-- Notifications & Widgets -->
     <string name="notification_channel_memories">ذكريات يومية</string>
     <string name="notification_channel_desc">صور ومقاطع فيديو من هذا اليوم في الأعوام الماضية</string>
     <string name="notification_memory_waiting">لديك %1$d ذكرى في انتظارك</string>

@@ -689,4 +689,6 @@
     <string name="update_action_allow_install">Allow Install</string>
     <string name="update_action_install">Install APK</string>
     <string name="update_action_later">Later</string>
+    <string name="filter_large">Large (&gt;10 MB)</string>
+    <string name="action_scroll_to_top">Scroll to top</string>
 </resources>

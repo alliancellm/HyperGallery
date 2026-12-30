@@ -39,6 +39,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -163,6 +165,7 @@ enum class TimelineQuickFilter {
     PHOTOS,
     VIDEOS,
     SCREENSHOTS,
+    LARGE,
     RAW,
     GIF;
 
@@ -171,6 +174,7 @@ enum class TimelineQuickFilter {
         PHOTOS -> !item.isVideo
         VIDEOS -> item.isVideo
         SCREENSHOTS -> item.isScreenshot
+        LARGE -> item.sizeBytes >= 10L * 1024L * 1024L
         RAW -> item.isRaw
         GIF -> item.isGif
     }
@@ -180,6 +184,7 @@ enum class TimelineQuickFilter {
         PHOTOS -> R.string.filter_photos
         VIDEOS -> R.string.filter_videos
         SCREENSHOTS -> R.string.filter_screenshots
+        LARGE -> R.string.filter_large
         RAW -> R.string.filter_raw
         GIF -> R.string.filter_gif
     }
@@ -410,6 +415,40 @@ private fun HyperBottomBarItemsRow(
                     color = labelColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun HyperScrollToTopButton(
+    visible: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = fadeIn(tween(HyperMotion.DurationMicro, easing = HyperMotion.EmphasizedEasing)) +
+            scaleIn(tween(HyperMotion.DurationSurface, easing = HyperMotion.EmphasizedEasing), initialScale = 0.85f),
+        exit = fadeOut(tween(HyperMotion.DurationMicro - 20)) +
+            scaleOut(tween(HyperMotion.DurationMicro), targetScale = 0.85f),
+    ) {
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)),
+            shadowElevation = 4.dp,
+            modifier = Modifier.size(44.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Outlined.KeyboardArrowUp,
+                    contentDescription = stringResource(R.string.action_scroll_to_top),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp),
                 )
             }
         }

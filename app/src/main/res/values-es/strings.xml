@@ -425,19 +425,7 @@
     <string name="about_source_url">github.com/alliancellm/HyperGallery</string>
     <string name="about_license_label">Licencia</string>
     <string name="about_license_name">GPL-3.0 License (Open Source)</string>
-    <string name="about_general_info">Información general</string>
-    <string name="about_arch_title">Arquitectura</string>
-    <string name="about_arch_desc">Galería local 100% sin conexión con cero permisos de red</string>
-    <string name="about_ui_title">IU &amp; Temas</string>
-    <string name="about_ui_desc">Jetpack Compose, Material 3, Material You dinámico &amp; negro AMOLED</string>
-    <string name="about_img_engine_title">Motor de imágenes</string>
-    <string name="about_img_engine_desc">Procesamiento acelerado por hardware con Coil 3, submuestreo &amp; caché de mapas de bits</string>
-    <string name="about_vid_engine_title">Motor de video</string>
-    <string name="about_vid_engine_desc">Media3 ExoPlayer con búsqueda por gestos, reproducción automática y rotación por sensor</string>
-    <string name="about_features_title">Funcionalidades</string>
-    <string name="about_features_desc">Cuadrícula con zoom gestual, editor Exif, papelera, bóveda privada y escáner de duplicados</string>
-
-    <!-- Notifications & Widgets -->
+<!-- Notifications & Widgets -->
     <string name="notification_channel_memories">Recuerdos diarios</string>
     <string name="notification_channel_desc">Fotos y videos de este día en años anteriores</string>
     <string name="notification_memory_waiting">%1$d recuerdo te espera</string>

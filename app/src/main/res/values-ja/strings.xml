@@ -425,19 +425,7 @@
     <string name="about_source_url">github.com/alliancellm/HyperGallery</string>
     <string name="about_license_label">ライセンス</string>
     <string name="about_license_name">GPL-3.0 License (Open Source)</string>
-    <string name="about_general_info">一般情報</string>
-    <string name="about_arch_title">アーキテクチャ</string>
-    <string name="about_arch_desc">ネットワーク権限ゼロの完全オフライン・ファーストローカルギャラリー</string>
-    <string name="about_ui_title">UI とテーマ</string>
-    <string name="about_ui_desc">Jetpack Compose、Material 3、動的 Material You、AMOLED ピュアブラック</string>
-    <string name="about_img_engine_title">画像エンジン</string>
-    <string name="about_img_engine_desc">サブサンプリングとビットマップキャッシュを備えた Coil 3 ハードウェアアクセラレーションパイプライン</string>
-    <string name="about_vid_engine_title">動画エンジン</string>
-    <string name="about_vid_engine_desc">ジェスチャーシーク、自動再生、センサー回転に対応した Media3 ExoPlayer</string>
-    <string name="about_features_title">機能</string>
-    <string name="about_features_desc">ピンチズームグリッド、Exif エディタ、ごみ箱、ロック保管庫、重複スキャナー</string>
-
-    <!-- Notifications & Widgets -->
+<!-- Notifications & Widgets -->
     <string name="notification_channel_memories">毎日の思い出</string>
     <string name="notification_channel_desc">過去の同じ日に撮影された写真や動画</string>
     <string name="notification_memory_waiting">%1$d 件の思い出があります</string>

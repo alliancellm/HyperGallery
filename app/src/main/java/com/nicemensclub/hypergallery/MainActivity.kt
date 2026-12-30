@@ -135,7 +135,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.DriveFileMove
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.OpenInNew
@@ -1485,6 +1485,13 @@ private fun GalleryScaffold(
     var fileSearchQuery by remember { mutableStateOf("") }
     var isFileSearching by remember { mutableStateOf(false) }
     var quickFilter by remember { mutableStateOf(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL) }
+    var photosSort by remember { mutableStateOf(MediaSort.DATE_DESC) }
+
+    LaunchedEffect(quickFilter, photosSort) {
+        if (photoGridState.firstVisibleItemIndex > 0) {
+            photoGridState.scrollToItem(0)
+        }
+    }
 
     val availableQuickFilters = remember(images) {
         buildList {
@@ -1493,6 +1500,9 @@ private fun GalleryScaffold(
             if (images.any { it.isVideo }) add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.VIDEOS)
             if (images.any { com.nicemensclub.hypergallery.ui.TimelineQuickFilter.SCREENSHOTS.matches(it) }) {
                 add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.SCREENSHOTS)
+            }
+            if (images.any { com.nicemensclub.hypergallery.ui.TimelineQuickFilter.LARGE.matches(it) }) {
+                add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.LARGE)
             }
             if (images.any { it.isRaw }) add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.RAW)
             if (images.any { it.isGif }) add(com.nicemensclub.hypergallery.ui.TimelineQuickFilter.GIF)
@@ -1520,12 +1530,25 @@ private fun GalleryScaffold(
         }
     }
 
-    val displayedPhotos = remember(images, fileSearchQuery, quickFilter) {
-        val searched = filterMediaList(images, fileSearchQuery)
-        if (quickFilter == com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL) searched
-        else searched.filter { quickFilter.matches(it) }
+    fun sortMediaList(list: List<MediaImage>, sort: MediaSort): List<MediaImage> = when (sort) {
+        MediaSort.DATE_DESC -> list.sortedWith(compareByDescending<MediaImage> { it.dateTaken }.thenByDescending { it.id })
+        MediaSort.DATE_ASC -> list.sortedWith(compareBy<MediaImage> { it.dateTaken }.thenBy { it.id })
+        MediaSort.NAME_ASC -> list.sortedWith { a, b -> NaturalOrderComparator.compare(a.name, b.name) }
+        MediaSort.NAME_DESC -> list.sortedWith { a, b -> NaturalOrderComparator.compare(b.name, a.name) }
+        MediaSort.SIZE_DESC -> list.sortedWith(compareByDescending<MediaImage> { it.sizeBytes }.thenByDescending { it.id })
+        MediaSort.SIZE_ASC -> list.sortedWith(compareBy<MediaImage> { it.sizeBytes }.thenBy { it.id })
     }
-    val displayedFavoritePhotos = remember(favoriteImages, fileSearchQuery) { filterMediaList(favoriteImages, fileSearchQuery) }
+
+    val displayedPhotos = remember(images, fileSearchQuery, quickFilter, photosSort) {
+        val searched = filterMediaList(images, fileSearchQuery)
+        val filtered = if (quickFilter == com.nicemensclub.hypergallery.ui.TimelineQuickFilter.ALL) searched
+        else searched.filter { quickFilter.matches(it) }
+        if (photosSort == MediaSort.DATE_DESC) filtered else sortMediaList(filtered, photosSort)
+    }
+    val displayedFavoritePhotos = remember(favoriteImages, fileSearchQuery, photosSort) {
+        val searched = filterMediaList(favoriteImages, fileSearchQuery)
+        if (photosSort == MediaSort.DATE_DESC) searched else sortMediaList(searched, photosSort)
+    }
     val displayedAlbumPhotos = remember(selectedAlbum, fileSearchQuery, albumMediaSort) {
         selectedAlbum?.let { album ->
             val filtered = filterMediaList(album.images, fileSearchQuery)
@@ -1787,7 +1810,7 @@ private fun GalleryScaffold(
                                 if (!(destination == 3 && (librarySection == "trash" || librarySection == "locked"))) {
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.action_move_to_album)) },
-                                        leadingIcon = { Icon(Icons.Outlined.DriveFileMove, null) },
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Outlined.DriveFileMove, null) },
                                         onClick = {
                                             selectionMenuExpanded = false
                                             val selected = activeMedia.filter { it.id in selectedIds }
@@ -1837,6 +1860,42 @@ private fun GalleryScaffold(
                         if (canSearch) {
                             IconButton(onClick = { isFileSearching = true }) {
                                 Icon(Icons.Outlined.Search, stringResource(R.string.action_search))
+                            }
+                        }
+                        if (destination == 0 || destination == 2) {
+                            var photosSortMenuExpanded by remember { mutableStateOf(false) }
+                            Box {
+                                IconButton(onClick = { photosSortMenuExpanded = true }) {
+                                    Icon(
+                                        Icons.AutoMirrored.Outlined.Sort,
+                                        stringResource(R.string.action_sort),
+                                        tint = if (photosSort != MediaSort.DATE_DESC) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = photosSortMenuExpanded,
+                                    onDismissRequest = { photosSortMenuExpanded = false },
+                                ) {
+                                    listOf(
+                                        MediaSort.DATE_DESC to R.string.sort_date_desc,
+                                        MediaSort.DATE_ASC to R.string.sort_date_asc,
+                                        MediaSort.SIZE_DESC to R.string.sort_size_desc,
+                                        MediaSort.SIZE_ASC to R.string.sort_size_asc,
+                                        MediaSort.NAME_ASC to R.string.sort_name_asc,
+                                        MediaSort.NAME_DESC to R.string.sort_name_desc,
+                                    ).forEach { (sortOption, labelRes) ->
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(labelRes)) },
+                                            trailingIcon = if (photosSort == sortOption) {
+                                                { Icon(Icons.Filled.CheckCircle, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }
+                                            } else null,
+                                            onClick = {
+                                                photosSortMenuExpanded = false
+                                                photosSort = sortOption
+                                            },
+                                        )
+                                    }
+                                }
                             }
                         }
                         if (destination == 1 && selectedAlbum != null) {
@@ -2082,7 +2141,7 @@ private fun GalleryScaffold(
                   ) { (activeFilter, isEmpty, hasQuery) ->
                     if (!isEmpty) PhotoGrid(
                       displayedPhotos, gridPadding, photoGridState, cellSize = photoCellSize, onCellSizeChange = onCellSizeChange,
-                      showTimeline = settings.showTimelineHeaders && !hasQuery,
+                      showTimeline = settings.showTimelineHeaders && !hasQuery && (photosSort == MediaSort.DATE_DESC || photosSort == MediaSort.DATE_ASC),
                       timelineDateFormat = settings.timelineDateFormat,
                       customTimelineDateFormat = settings.customTimelineDateFormat,
                       useRelativeDates = settings.useRelativeDates,
@@ -2595,7 +2654,7 @@ private fun GalleryScaffold(
                     gridState = favoriteGridState,
                     cellSize = photoCellSize,
                     onCellSizeChange = onCellSizeChange,
-                    showTimeline = settings.showTimelineHeaders && fileSearchQuery.isBlank(),
+                    showTimeline = settings.showTimelineHeaders && fileSearchQuery.isBlank() && (photosSort == MediaSort.DATE_DESC || photosSort == MediaSort.DATE_ASC),
                     timelineDateFormat = settings.timelineDateFormat,
                     customTimelineDateFormat = settings.customTimelineDateFormat,
                     useRelativeDates = settings.useRelativeDates,
@@ -3010,7 +3069,7 @@ private fun GalleryScaffold(
                             TrashFeedbackType.MOVED_TO_TRASH -> Icons.Outlined.DeleteOutline
                             TrashFeedbackType.RESTORED -> Icons.Outlined.RestoreFromTrash
                             TrashFeedbackType.PERMANENTLY_DELETED -> Icons.Outlined.DeleteForever
-                            TrashFeedbackType.MOVED_TO_ALBUM -> Icons.Outlined.DriveFileMove
+                            TrashFeedbackType.MOVED_TO_ALBUM -> Icons.AutoMirrored.Outlined.DriveFileMove
                             TrashFeedbackType.COPIED_TO_ALBUM -> Icons.Outlined.ContentCopy
                         }
                         val tint = when (feedback.type) {
@@ -3683,6 +3742,19 @@ private fun PhotoGrid(
                 }
             }
 
+            val showScrollTop by remember(gridState) {
+                derivedStateOf { gridState.firstVisibleItemIndex >= 12 }
+            }
+            com.nicemensclub.hypergallery.ui.HyperScrollToTopButton(
+                visible = showScrollTop && !scrubberDragging && selectedIds.isEmpty(),
+                onClick = {
+                    scrubberScope.launch { gridState.animateScrollToItem(0) }
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 20.dp, bottom = bottomPadding + 16.dp),
+            )
+
             AnimatedVisibility(
                 visible = scrubberDragging,
                 modifier = Modifier
@@ -3807,7 +3879,12 @@ private fun PhotoViewer(
     var viewerMenuExpanded by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var viewerAlbumAction by remember { mutableStateOf<AlbumAction?>(null) }
-    val current = images[pagerState.currentPage]
+    val safeCurrentPage = pagerState.currentPage.coerceIn(0, (images.size - 1).coerceAtLeast(0))
+    val current = images.getOrNull(safeCurrentPage)
+    if (current == null) {
+        LaunchedEffect(Unit) { handleClose() }
+        return
+    }
     val currentExif by produceState<ExifMetadata?>(initialValue = null, current.id, current.uri) {
         value = withContext(Dispatchers.IO) {
             loadExifMetadata(context, current.uri)
@@ -4011,7 +4088,7 @@ private fun PhotoViewer(
             userScrollEnabled = zoomedImageId != current.id && !isDismissing && openT >= 0.98f,
             pageSpacing = 16.dp,
           ) { page ->
-            val media = images[page]
+            val media = images.getOrNull(page) ?: return@HorizontalPager
             if (media.isVideo) {
                 VideoPage(
                     media = media,
@@ -4108,7 +4185,7 @@ private fun PhotoViewer(
             modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            IconButton(onClick = { triggerAnimatedDismiss() }) { Icon(Icons.Outlined.ArrowBack, stringResource(R.string.action_back), tint = Color.White) }
+            IconButton(onClick = { triggerAnimatedDismiss() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back), tint = Color.White) }
             val currentLocale = rememberAppLocale()
             val headerDate = remember(current.dateTaken, currentLocale, timelineDateFormat, smartYearHiding, customTimelineDateFormat) {
                 val tf = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, currentLocale)
@@ -4164,7 +4241,7 @@ private fun PhotoViewer(
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.action_move_to_album)) },
-                            leadingIcon = { Icon(Icons.Outlined.DriveFileMove, null) },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.DriveFileMove, null) },
                             onClick = {
                                 viewerMenuExpanded = false
                                 viewerAlbumAction = AlbumAction.MOVE

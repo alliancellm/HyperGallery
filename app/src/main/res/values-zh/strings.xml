@@ -425,19 +425,7 @@
     <string name="about_source_url">github.com/alliancellm/HyperGallery</string>
     <string name="about_license_label">开源许可协议</string>
     <string name="about_license_name">GPL-3.0 License (Open Source)</string>
-    <string name="about_general_info">通用信息</string>
-    <string name="about_arch_title">架构设计</string>
-    <string name="about_arch_desc">100% 离线优先的本地相册，零网络权限</string>
-    <string name="about_ui_title">界面与主题</string>
-    <string name="about_ui_desc">Jetpack Compose、Material 3、Material You 动态取色及 AMOLED 纯黑</string>
-    <string name="about_img_engine_title">图像引擎</string>
-    <string name="about_img_engine_desc">Coil 3 硬件加速管线，支持二次采样与位图缓存</string>
-    <string name="about_vid_engine_title">视频引擎</string>
-    <string name="about_vid_engine_desc">Media3 ExoPlayer，支持手势快进快退、自动播放与传感器旋转</string>
-    <string name="about_features_title">功能特性</string>
-    <string name="about_features_desc">双指缩放网格、Exif 编辑、回收站、私密相册、重复项扫描</string>
-
-    <!-- Notifications & Widgets -->
+<!-- Notifications & Widgets -->
     <string name="notification_channel_memories">每日回忆</string>
     <string name="notification_channel_desc">往年今日拍摄的照片和视频</string>
     <string name="notification_memory_waiting">有 %1$d 条回忆等待重温</string>

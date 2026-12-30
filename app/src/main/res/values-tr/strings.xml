@@ -523,4 +523,6 @@
     <string name="update_action_allow_install">Kurulum İzni Ver</string>
     <string name="update_action_install">APK\'yı Kur</string>
     <string name="update_action_later">Sonra</string>
+    <string name="filter_large">Büyük (&gt;10 MB)</string>
+    <string name="action_scroll_to_top">Başa dön</string>
 </resources>

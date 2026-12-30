@@ -156,6 +156,9 @@ object AppUpdater {
             }
             onProgress(1f)
             targetFile
+        } catch (e: Throwable) {
+            if (tempFile.exists()) tempFile.delete()
+            throw e
         } finally {
             conn?.disconnect()
         }

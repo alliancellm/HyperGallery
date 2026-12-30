@@ -425,19 +425,7 @@
     <string name="about_source_url">github.com/alliancellm/HyperGallery</string>
     <string name="about_license_label">Лицензия</string>
     <string name="about_license_name">GPL-3.0 License (Open Source)</string>
-    <string name="about_general_info">Общая информация</string>
-    <string name="about_arch_title">Архитектура</string>
-    <string name="about_arch_desc">100% автономная локальная галерея без разрешений на доступ к сети</string>
-    <string name="about_ui_title">Интерфейс и темы</string>
-    <string name="about_ui_desc">Jetpack Compose, Material 3, динамический Material You и глубокий черный AMOLED</string>
-    <string name="about_img_engine_title">Движок изображений</string>
-    <string name="about_img_engine_desc">Аппаратно-ускоренный конвейер Coil 3 с субдискретизацией и кэшированием растровых изображений</string>
-    <string name="about_vid_engine_title">Видеодвижок</string>
-    <string name="about_vid_engine_desc">Media3 ExoPlayer с жестовой перемоткой, автовоспроизведением и поворотом по датчику</string>
-    <string name="about_features_title">Возможности</string>
-    <string name="about_features_desc">Масштабирование сетки щипком, редактор Exif, корзина, защищенное хранилище, поиск дубликатов</string>
-
-    <!-- Notifications & Widgets -->
+<!-- Notifications & Widgets -->
     <string name="notification_channel_memories">Ежедневные воспоминания</string>
     <string name="notification_channel_desc">Фото и видео этого дня в прошлые годы</string>
     <string name="notification_memory_waiting">Вас ждет %1$d воспоминание</string>
